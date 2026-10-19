@@ -1,5 +1,5 @@
 // IPGeolocation.io & High-Accuracy HTML5 Device GPS Configuration
-export const IPGEOLOCATION_API_KEY = "7b880e23c6614b0faced48654f72a18a";
+export const IPGEOLOCATION_API_KEY = import.meta.env.VITE_IPGEOLOCATION_API_KEY || "YOUR_IPGEOLOCATION_API_KEY";
 
 // 1. High-Accuracy Device GPS Hardware Location (Street & Building Precision)
 export const fetchAccurateDeviceGpsLocation = () => {
