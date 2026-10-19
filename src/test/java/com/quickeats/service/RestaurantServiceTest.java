@@ -6,6 +6,7 @@ import com.quickeats.exception.ResourceNotFoundException;
 import com.quickeats.model.Restaurant;
 import com.quickeats.repository.MenuRepository;
 import com.quickeats.repository.RestaurantRepository;
+import com.quickeats.repository.ReviewRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,6 +28,9 @@ class RestaurantServiceTest {
 
     @Mock
     private MenuRepository menuRepository;
+
+    @Mock
+    private ReviewRepository reviewRepository;
 
     @InjectMocks
     private RestaurantService restaurantService;

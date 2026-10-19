@@ -191,6 +191,35 @@ class OrderServiceTest {
     }
 
     @Test
+    void placeOrder_EmptyItems_ThrowsIllegalArgumentException() {
+        CreateOrderDTO createOrderDTO = new CreateOrderDTO();
+        createOrderDTO.setUserId(10L);
+        createOrderDTO.setRestaurantId(20L);
+        createOrderDTO.setItems(List.of());
+
+        when(userService.getUserById(10L)).thenReturn(Optional.of(sampleUser));
+        when(restaurantService.getRestaurantEntityById(20L)).thenReturn(Optional.of(sampleRestaurant));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> orderService.placeOrder(createOrderDTO));
+        assertTrue(ex.getMessage().contains("at least one menu item"));
+    }
+
+    @Test
+    void placeOrder_ZeroOrNegativeQuantity_ThrowsIllegalArgumentException() {
+        CreateOrderDTO createOrderDTO = new CreateOrderDTO();
+        createOrderDTO.setUserId(10L);
+        createOrderDTO.setRestaurantId(20L);
+        OrderItemDTO invalidItem = new OrderItemDTO(100L, 0, 12.50, "Cheeseburger");
+        createOrderDTO.setItems(List.of(invalidItem));
+
+        when(userService.getUserById(10L)).thenReturn(Optional.of(sampleUser));
+        when(restaurantService.getRestaurantEntityById(20L)).thenReturn(Optional.of(sampleRestaurant));
+
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, () -> orderService.placeOrder(createOrderDTO));
+        assertTrue(ex.getMessage().contains("greater than 0"));
+    }
+
+    @Test
     void updateOrderStatus_InvalidStatus_ThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> orderService.updateOrderStatus(1001L, "INVALID_STATUS"));
     }

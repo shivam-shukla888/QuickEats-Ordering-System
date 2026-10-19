@@ -121,13 +121,16 @@ class OrderSecurityTest {
     }
 
     @Test
-    void updateOrderStatus_AdminUser_Success() throws Exception {
-        Map<String, String> statusReq = Map.of("status", "PREPARING");
+    void getAllOrders_PlainCustomer_Returns403Forbidden() throws Exception {
+        mockMvc.perform(get("/api/orders")
+                .header("Authorization", "Bearer " + customerToken))
+                .andExpect(status().isForbidden());
+    }
 
-        mockMvc.perform(put("/api/orders/" + sampleOrder.getId() + "/status")
-                .header("Authorization", "Bearer " + adminToken)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(statusReq)))
+    @Test
+    void getAllOrders_AdminUser_Returns200OK() throws Exception {
+        mockMvc.perform(get("/api/orders")
+                .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk());
     }
 }

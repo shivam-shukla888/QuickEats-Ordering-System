@@ -53,4 +53,31 @@ class JwtUtilTest {
         assertTrue(jwtUtil.validateToken(token));
         assertEquals("john.doe@example.com", jwtUtil.getUsernameFromToken(token));
     }
+
+    @Test
+    void validateToken_WhenTokenIsExpired_ReturnsFalse() {
+        JwtUtil jwtUtil = new JwtUtil();
+        ReflectionTestUtils.setField(jwtUtil, "secret", "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+        // Negative expiration makes token expired immediately at creation time
+        ReflectionTestUtils.setField(jwtUtil, "jwtExpirationInMs", -1000L);
+
+        assertDoesNotThrow(jwtUtil::validateSecretKey);
+
+        String expiredToken = jwtUtil.generateToken("expired.user@example.com", "CUSTOMER");
+        assertNotNull(expiredToken);
+        assertFalse(jwtUtil.validateToken(expiredToken), "Expired token must be rejected and return false");
+    }
+
+    @Test
+    void validateToken_WhenTokenIsMalformed_ReturnsFalse() {
+        JwtUtil jwtUtil = new JwtUtil();
+        ReflectionTestUtils.setField(jwtUtil, "secret", "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970");
+        ReflectionTestUtils.setField(jwtUtil, "jwtExpirationInMs", 900000L);
+
+        assertDoesNotThrow(jwtUtil::validateSecretKey);
+
+        assertFalse(jwtUtil.validateToken("malformed.jwt.token"), "Malformed token must return false");
+        assertFalse(jwtUtil.validateToken(""), "Empty token must return false");
+        assertFalse(jwtUtil.validateToken(null), "Null token must return false");
+    }
 }
