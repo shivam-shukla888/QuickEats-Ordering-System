@@ -58,27 +58,36 @@ public class OrderService {
         Restaurant restaurant = restaurantService.getRestaurantEntityById(createOrderDTO.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + createOrderDTO.getRestaurantId()));
 
-        double computedTotal = 0.0;
-        if (createOrderDTO.getItems() != null) {
-            for (OrderItemDTO item : createOrderDTO.getItems()) {
-                if (item.getMenuId() == null) {
-                    throw new ResourceNotFoundException("Menu ID is required for order items");
-                }
-                Menu menu = menuRepository.findById(item.getMenuId())
-                        .orElseThrow(() -> new ResourceNotFoundException("Menu item not found with id: " + item.getMenuId()));
-
-                if (menu.getRestaurant() == null || !menu.getRestaurant().getId().equals(restaurant.getId())) {
-                    throw new ResourceNotFoundException("Menu item with id: " + item.getMenuId() + " does not belong to restaurant id: " + restaurant.getId());
-                }
-
-                item.setPrice(menu.getPrice());
-                if (item.getItemName() == null || item.getItemName().trim().isEmpty()) {
-                    item.setItemName(menu.getItemName());
-                }
-                computedTotal += menu.getPrice() * item.getQuantity();
-            }
+        if (createOrderDTO.getItems() == null || createOrderDTO.getItems().isEmpty()) {
+            throw new IllegalArgumentException("Order must contain at least one menu item");
         }
-        Double totalAmount = computedTotal;
+
+        double computedTotal = 0.0;
+        for (OrderItemDTO item : createOrderDTO.getItems()) {
+            if (item.getMenuId() == null) {
+                throw new ResourceNotFoundException("Menu ID is required for order items");
+            }
+            if (item.getQuantity() == null || item.getQuantity() <= 0) {
+                throw new IllegalArgumentException("Item quantity must be greater than 0 for item id: " + item.getMenuId());
+            }
+            Menu menu = menuRepository.findById(item.getMenuId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Menu item not found with id: " + item.getMenuId()));
+
+            if (menu.getRestaurant() == null || !menu.getRestaurant().getId().equals(restaurant.getId())) {
+                throw new ResourceNotFoundException("Menu item with id: " + item.getMenuId() + " does not belong to restaurant id: " + restaurant.getId());
+            }
+
+            item.setPrice(menu.getPrice());
+            if (item.getItemName() == null || item.getItemName().trim().isEmpty()) {
+                item.setItemName(menu.getItemName());
+            }
+            computedTotal += menu.getPrice() * item.getQuantity();
+        }
+
+        if (createOrderDTO.getTipAmount() != null && createOrderDTO.getTipAmount() > 0) {
+            computedTotal += createOrderDTO.getTipAmount();
+        }
+        Double totalAmount = Math.round(computedTotal * 100.0) / 100.0;
 
         try {
             String orderItemsJson = objectMapper.writeValueAsString(createOrderDTO.getItems());

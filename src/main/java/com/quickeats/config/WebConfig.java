@@ -14,12 +14,7 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**")
-                .allowedOriginPatterns(
-                        "http://localhost:*",
-                        "https://*.vercel.app",
-                        "https://quickeats-sandy.vercel.app",
-                        "https://*.onrender.com"
-                )
+                .allowedOriginPatterns("http://localhost:*", "https://quickeats-sandy.vercel.app")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("Authorization", "Content-Type")

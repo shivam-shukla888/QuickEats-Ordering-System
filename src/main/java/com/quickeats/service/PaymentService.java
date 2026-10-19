@@ -14,6 +14,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -78,6 +82,33 @@ public class PaymentService {
             throw new ResourceNotFoundException("Payment record not found for the given order details");
         }
 
+        // Idempotency: If already confirmed as SUCCESS, return existing record without double-processing
+        if ("SUCCESS".equalsIgnoreCase(payment.getStatus())) {
+            logger.info("Payment for Order #{} was already marked SUCCESS. Returning idempotent response.", payment.getOrder().getId());
+            return PaymentResponseDTO.fromEntity(payment, razorpayKeyId);
+        }
+
+        // Validate cryptographic signature when a production/test secret is actively configured
+        boolean isConfiguredSecret = razorpayKeySecret != null
+                && !razorpayKeySecret.trim().isEmpty()
+                && !"placeholderKeySecret".equalsIgnoreCase(razorpayKeySecret.trim());
+
+        if (isConfiguredSecret) {
+            String orderIdToVerify = verifyDTO.getRazorpayOrderId() != null ? verifyDTO.getRazorpayOrderId() : payment.getRazorpayOrderId();
+            String paymentIdToVerify = verifyDTO.getRazorpayPaymentId();
+            String signatureToVerify = verifyDTO.getRazorpaySignature();
+
+            if (orderIdToVerify == null || paymentIdToVerify == null || signatureToVerify == null) {
+                throw new IllegalArgumentException("Razorpay order ID, payment ID, and cryptographic signature are required for payment verification.");
+            }
+
+            boolean isValid = verifySignatureHmacSha256(orderIdToVerify + "|" + paymentIdToVerify, signatureToVerify, razorpayKeySecret);
+            if (!isValid) {
+                logger.error("Cryptographic signature mismatch for Order #{}", payment.getOrder().getId());
+                throw new IllegalArgumentException("Payment verification failed: Invalid cryptographic payment signature.");
+            }
+        }
+
         payment.setRazorpayPaymentId(verifyDTO.getRazorpayPaymentId() != null ? verifyDTO.getRazorpayPaymentId() : "pay_" + UUID.randomUUID().toString().substring(0, 10));
         payment.setRazorpaySignature(verifyDTO.getRazorpaySignature() != null ? verifyDTO.getRazorpaySignature() : "sig_" + UUID.randomUUID().toString().substring(0, 10));
         payment.setStatus("SUCCESS");
@@ -90,6 +121,27 @@ public class PaymentService {
         logger.info("Payment SUCCESS for Order #{}. Order status updated to CONFIRMED.", order.getId());
 
         return PaymentResponseDTO.fromEntity(savedPayment, razorpayKeyId);
+    }
+
+    public boolean verifySignatureHmacSha256(String data, String actualSignature, String secret) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            SecretKeySpec secretKeySpec = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+            mac.init(secretKeySpec);
+            byte[] hashBytes = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
+
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hashBytes) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            String expectedSignature = hexString.toString();
+            return MessageDigest.isEqual(expectedSignature.getBytes(StandardCharsets.UTF_8), actualSignature.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            logger.error("Error computing HMAC-SHA256 signature: {}", e.getMessage());
+            return false;
+        }
     }
 
     @Transactional

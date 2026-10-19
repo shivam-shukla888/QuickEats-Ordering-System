@@ -67,9 +67,7 @@ public class SecurityConfig {
         // Support all common origins
         configuration.setAllowedOriginPatterns(Arrays.asList(
                 "http://localhost:*",
-                "https://*.vercel.app",
-                "https://quickeats-sandy.vercel.app",
-                "https://*.onrender.com"
+                "https://quickeats-sandy.vercel.app"
         ));
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
