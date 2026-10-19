@@ -1,88 +1,103 @@
-# 🥗 QuickEats — AI Food Delivery & Recommendation Platform
+# 🥗 QuickEats — Full-Stack AI Food Ordering & Delivery SaaS
 
 [![QuickEats CI Pipeline](https://github.com/shivam-shukla888/QuickEats-Ordering-System/actions/workflows/ci.yml/badge.svg)](https://github.com/shivam-shukla888/QuickEats-Ordering-System/actions/workflows/ci.yml)
+[![Tests Passing](https://img.shields.io/badge/tests-102%20passing-brightgreen)](file:///pom.xml)
+[![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.2.3-green)](https://spring.io)
+[![Database](https://img.shields.io/badge/Database-Supabase%20PostgreSQL%20%2F%20Flyway-blue)](https://supabase.com)
+[![Frontend](https://img.shields.io/badge/Frontend-React%2019%20%2B%20Vite%20%2B%20Tailwind-purple)](https://vitejs.dev)
 
-**QuickEats** is a full-stack, enterprise-grade food ordering and delivery platform built with **Spring Boot 3**, **React 18**, **PostgreSQL / MySQL / H2**, **Spring Security JWT**, and **Groq Llama 3 AI Integration**.
+QuickEats is a modernized, production-ready, full-stack food delivery SaaS application featuring authentic restaurant discovery, dynamic food photography, real-time WebSocket order tracking, AI natural-language search & customer support powered by Groq Llama 3, and a hardened payment & checkout pipeline.
 
----
-
-## 🚀 Key Platform Features & Architecture
-
-### 1. 🛡️ Enterprise Security & Governance
-- **Price Tampering Prevention**: `OrderService.placeOrder()` ignores client-side item prices, performing server-side database price lookup via `MenuRepository` and recalculating `totalAmount`.
-- **Privilege Escalation Defense**: `UserService.createUser()` forces `role="CUSTOMER"` on registration. Role updates are strictly isolated to admin-only endpoints protected by `@PreAuthorize("hasRole('ADMIN')")`.
-- **IDOR Protection**: Strict ownership checks in `OrderController` and `UserController` enforce that customers can only view, modify, or cancel their own resources.
-- **Fail-Fast Startup Security**: `JwtUtil` verifies 256-bit secret length in production profiles, logging clear diagnostic error messages before failing fast.
-
-### 2. ⚡ Real-Time Tracking & Order Metadata
-- **End-to-End Order Metadata**: Fully persists and renders structured delivery addresses, landmark details, payment methods, delivery instructions, and rider tips.
-- **Live WebSockets & Location Simulation**: Real-time STOMP/SockJS topic broadcast for live rider tracking and status progression (`PENDING` ➔ `PREPARING` ➔ `OUT_FOR_DELIVERY` ➔ `DELIVERED`).
-
-### 3. 🤖 AI-Powered Features (Groq Llama 3 & RAG)
-- **AI Order Support Chatbot (`POST /api/chat/support`)**: Contextually grounded customer support bot using user history and live database state.
-- **AI Smart Upsells & Recommendations (`GET /api/recommendations/user/{userId}` & `GET /api/restaurants/{id}/menu`)**: Dynamic AI menu recommendation pipeline with fallbacks to popular menu items.
-
-### 4. 🔑 Silent Re-Authentication & Refresh Token Rotation
-- **Token Rotation**: Short-lived in-memory JWT access tokens (15-30 mins) paired with long-lived database-backed refresh tokens (30 days).
-- **Session Continuity**: `AuthContext` and `ProtectedRoute` handle silent background token refreshes on page reloads without flashing login redirects or wiping cart state.
+Live Frontend: [https://quickeats-sandy.vercel.app](https://quickeats-sandy.vercel.app/)
 
 ---
 
-## 🛠️ Tech Stack
+## 🌟 Modernized Highlights & Architectural Upgrades
 
-| Layer | Technology | Usage / Purpose |
-|---|---|---|
-| **Backend Framework** | Java 17, Spring Boot 3.2.3 | Core REST APIs & business logic |
-| **Database** | PostgreSQL, MySQL 8, H2 | Relational database persistence |
-| **Security & Auth** | Spring Security 6, JJWT 0.12.5 | JWT stateless security & role checks |
-| **AI LLM Provider** | Groq API (`llama-3.3-70b-versatile`) | Fast LLM inference via `GroqClientService` |
-| **WebSockets** | Spring WebSocket, STOMP, SockJS | Real-time order status & rider tracking |
-| **Frontend** | React 18, Vite 8, Tailwind CSS, Axios | Responsive single-page web app |
+### 1. 🗄️ Supabase PostgreSQL & Versioned Flyway Migrations
+- **Flyway DDL Versioning (`V1__Initial_schema.sql`)**: PostgreSQL DDL managing `users`, `refresh_tokens`, `restaurants`, `menus`, `carts`, `cart_items`, `orders`, and `payments`.
+- **Supabase Pooler Integration**: Configured for both direct (port 5432) and transaction pooler (port 6543) connections with mandatory SSL (`sslmode=require`).
+- **Safe Seeding**: `DataInitializer.java` checks for existing records before seeding authentic North Indian restaurants and dishes—guaranteeing no duplicate rows or production overwrites.
+
+### 2. 🛡️ Robust Security & IDOR Hardening
+- **Server-Side Price Authority**: The backend recalculates item totals directly from `Menu` database records. Frontend-supplied item prices or discounts are strictly ignored to prevent price tampering.
+- **Strict Role-Based Access Control**:
+  - `GET /api/orders` (bulk order view) is secured with `@PreAuthorize("hasAnyRole('ADMIN', 'RESTAURANT', 'RESTAURANT_OWNER', 'OWNER')")`. Plain customers cannot view other users' orders.
+  - `GET /api/users` is restricted to administrators only.
+- **Cryptographic Payment Verification**: Payment confirmations verify HMAC-SHA256 signatures (`razorpay_order_id + "|" + razorpay_payment_id`) against `razorpay.key.secret` with idempotency safeguards against duplicate callback replay.
+- **Token Rotation & Revocation**: JWT access tokens (15-30m) paired with database-persisted refresh tokens (30d) and Redis revocation synchronization.
+
+### 3. 🎨 Complete UI/UX Redesign
+- **Vibrant Visual System**: High-resolution dish photography (`foodImages.js`), Veg/Non-Veg badges, spice-level indicators, delivery badges, and review metrics.
+- **Interactive Menu & Discovery**: In-menu instant search, dietary filter pills (All, Vegetarian, Non-Veg, Chef Specials), and category tabs.
+- **Redesigned Cart Drawer**: Slide-out cart drawer with item thumbnails, stepper controls, cooking & delivery instructions, promo codes, delivery tipping, and real-time backend synchronization (`/api/cart`).
+- **Cold-Start Resilience**: Live animated server-wake counter on Render free-tier cold starts, skeleton loaders, and retry prompts.
 
 ---
 
-## 🧪 How to Run Automated Tests
+## 🛠️ Technology Stack
 
-### Backend Unit & Integration Tests (71 Tests)
+| Component | Technology | Description |
+| :--- | :--- | :--- |
+| **Backend** | Java 17, Spring Boot 3.2.3 | REST APIs, Spring Security 6, JPA Hibernate |
+| **Database** | PostgreSQL (Supabase), Flyway 9.x | Managed cloud database with versioned migrations |
+| **Real-Time** | Spring WebSocket, STOMP, SockJS | Order status updates and simulated rider tracking |
+| **AI LLM** | Groq API (`llama-3.1-8b-instant`) | Natural-language food discovery and customer support agent |
+| **Frontend** | React 19, Vite 8, Tailwind CSS | High-performance SPA with modern component architecture |
+| **Payments** | Razorpay Test Suite | Server-side order creation and HMAC-SHA256 verification |
+
+---
+
+## 🧪 Testing & Quality Gates
+
+The codebase contains automated tests across unit, integration, and security layers:
+
 ```bash
-mvn clean test
-```
-Includes test suites for:
-- `OrderSecurityTest.java`: Ownership checks, 403 Forbidden enforcement, and order cancellation rules.
-- `UserSecurityTest.java`: Privilege escalation defenses and IDOR ownership checks.
-- `OrderServiceTest.java`: Price tampering prevention, DB price calculation, and order metadata persistence.
-- `HealthControllerTest.java` & `DatasourceHealthCheckTest.java`: Health probe and DB fallback checks.
+# Run all backend tests (102 tests)
+.\mvnw.bat test
 
-### Frontend Production Build
-```bash
+# Run frontend production build
 cd QuickEats-Frontend
 npm run build
 ```
 
+### Verified Test Suites:
+- `OrderSecurityTest.java` (7 tests): IDOR customer isolation, privilege escalation defense, order cancellation ownership checks.
+- `PaymentServiceTest.java` (9 tests): Cryptographic HMAC-SHA256 signature verification, idempotency checks, payment order lifecycle.
+- `OrderServiceTest.java` (10 tests): Price tampering immunity, empty items validation, invalid quantity rejection, restaurant mismatch detection.
+- `WebSocketSecurityTest.java` & `JwtUtilTest.java`: WebSocket authentication, token expiration, signature validation.
+- `UserServiceTest.java`, `RefreshTokenTest.java`, `RestaurantServiceTest.java`: User domain services, refresh token rotation, and catalog queries.
+
 ---
 
-## ⚙️ Local Development Setup
+## 🚀 Running Locally
 
-### 1. Environment Configuration (`application.properties`)
-```properties
-spring.profiles.active=${SPRING_PROFILES_ACTIVE:prod}
-jwt.secret=${JWT_SECRET:your_256_bit_production_secret_here}
-groq.api.key=${GROQ_API_KEY:your_groq_api_key}
-```
+### Prerequisites
+- JDK 17 or higher
+- Node.js 18+ and npm
 
-### 2. Launch Backend:
+### 1. Backend:
 ```bash
-./run_app.bat
+# Using the preconfigured Maven wrapper:
+.\mvnw.bat spring-boot:run
 ```
+The backend starts on `http://localhost:8080`.
 
-### 3. Launch Frontend:
+### 2. Frontend:
 ```bash
 cd QuickEats-Frontend
+npm install
 npm run dev
 ```
+The frontend starts on `http://localhost:5173`.
+
+---
+
+## 📖 Deployment Guide
+
+For full deployment instructions covering Supabase PostgreSQL, Render backend, and Vercel frontend, consult [`docs/DEPLOYMENT.md`](file:///c:/Users/thesh/OneDrive/Desktop/QuickEats-Ordering-System/docs/DEPLOYMENT.md).
 
 ---
 
 ## 📜 License
-
-MIT License. Free to adapt and use.
+MIT License.
