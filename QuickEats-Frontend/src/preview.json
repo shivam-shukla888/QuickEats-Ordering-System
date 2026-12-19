@@ -1,0 +1,198 @@
+{
+  "restaurants": [
+    {
+      "id": 1,
+      "name": "Punjab Dhaba",
+      "address": "12 Lal Chowk, Delhi",
+      "cuisineType": "North Indian",
+      "averageRating": 4.5,
+      "totalReviews": 0
+    },
+    {
+      "id": 2,
+      "name": "Pind Balluchi",
+      "address": "45 Mall Road, Chandigarh",
+      "cuisineType": "North Indian",
+      "averageRating": 4.5,
+      "totalReviews": 0
+    },
+    {
+      "id": 3,
+      "name": "Haldiram's Express",
+      "address": "78 Connaught Place, New Delhi",
+      "cuisineType": "North Indian Street Food",
+      "averageRating": 4.5,
+      "totalReviews": 0
+    },
+    {
+      "id": 4,
+      "name": "Royal Mughlai Kitchen",
+      "address": "101 Aminabad, Lucknow",
+      "cuisineType": "Mughlai & Biryani",
+      "averageRating": 4.5,
+      "totalReviews": 0
+    }
+  ],
+  "menu": [
+    {
+      "id": 1,
+      "restaurantId": 1,
+      "itemName": "Butter Chicken",
+      "price": 14.99,
+      "description": "Rich tomato & creamy butter gravy with tender chicken",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "curry,chicken,creamy,popular,punjabi,north indian"
+    },
+    {
+      "id": 2,
+      "restaurantId": 1,
+      "itemName": "Dal Makhani",
+      "price": 9.99,
+      "description": "Slow-cooked black lentils with butter and fresh cream",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,dal,creamy,popular,north indian"
+    },
+    {
+      "id": 3,
+      "restaurantId": 1,
+      "itemName": "Paneer Butter Masala",
+      "price": 11.99,
+      "description": "Cottage cheese cubes in rich tomato cashew gravy",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,paneer,curry,popular,north indian"
+    },
+    {
+      "id": 4,
+      "restaurantId": 1,
+      "itemName": "Amritsari Stuffed Kulcha",
+      "price": 4.99,
+      "description": "Crispy tandoori flatbread stuffed with spiced potato & chole",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,bread,snack,starter,punjabi"
+    },
+    {
+      "id": 5,
+      "restaurantId": 1,
+      "itemName": "Garlic Naan",
+      "price": 2.99,
+      "description": "Tandoori flatbread brushed with garlic butter",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,bread,tandoori"
+    },
+    {
+      "id": 6,
+      "restaurantId": 2,
+      "itemName": "Tandoori Chicken",
+      "price": 13.99,
+      "description": "Whole chicken marinated in yogurt & spices roasted in clay oven",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "chicken,tandoori,spicy,starter,popular,north indian"
+    },
+    {
+      "id": 7,
+      "restaurantId": 2,
+      "itemName": "Malai Kofta",
+      "price": 12.99,
+      "description": "Soft paneer & potato dumplings in rich white cashew cream",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,paneer,creamy,popular"
+    },
+    {
+      "id": 8,
+      "restaurantId": 2,
+      "itemName": "Chicken Tikka Masala",
+      "price": 14.49,
+      "description": "Char-grilled chicken tikka cooked in spicy onion gravy",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "chicken,spicy,curry,tandoori"
+    },
+    {
+      "id": 9,
+      "restaurantId": 2,
+      "itemName": "Sweet Punjabi Lassi",
+      "price": 3.49,
+      "description": "Chilled thick yogurt drink topped with malai",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "beverage,sweet,cold,punjabi"
+    },
+    {
+      "id": 10,
+      "restaurantId": 3,
+      "itemName": "Chole Bhature",
+      "price": 8.99,
+      "description": "Spicy Punjabi chickpea curry served with hot fluffy bhaturas",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,chole,popular,streetfood,breakfast,north indian"
+    },
+    {
+      "id": 11,
+      "restaurantId": 3,
+      "itemName": "Rajma Chawal",
+      "price": 7.99,
+      "description": "Classic North Indian red kidney bean curry with steamed basmati rice",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,rice,curry,homefood,popular"
+    },
+    {
+      "id": 12,
+      "restaurantId": 3,
+      "itemName": "Samosa Chaat",
+      "price": 5.99,
+      "description": "Crispy samosas crushed and topped with tangy chole & chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,snack,starter,chaat,streetfood"
+    },
+    {
+      "id": 13,
+      "restaurantId": 3,
+      "itemName": "Gulab Jamun",
+      "price": 3.99,
+      "description": "Warm golden milk dumplings soaked in rose cardamom syrup",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "dessert,sweet,popular"
+    },
+    {
+      "id": 14,
+      "restaurantId": 4,
+      "itemName": "Lucknowi Chicken Dum Biryani",
+      "price": 13.99,
+      "description": "Aromatic basmati rice layered with marinated chicken & Mughlai spices",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "biryani,rice,spicy,chicken,popular,mughlai"
+    },
+    {
+      "id": 15,
+      "restaurantId": 4,
+      "itemName": "Mutton Rogan Josh",
+      "price": 16.99,
+      "description": "Authentic Kashmiri tender lamb curry infused with aromatic herbs",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "lamb,mutton,spicy,curry,mughlai"
+    },
+    {
+      "id": 16,
+      "restaurantId": 4,
+      "itemName": "Shahi Paneer",
+      "price": 12.49,
+      "description": "Cottage cheese cooked in royal Mughlai saffron and nut gravy",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,paneer,creamy,shahi,mughlai"
+    }
+  ]
+}
