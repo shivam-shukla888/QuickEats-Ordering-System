@@ -39,7 +39,7 @@ class UserServiceTest {
 
     @Test
     void createUser_Success() {
-        when(userRepository.existsByEmail(sampleUser.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(sampleUser.getEmail())).thenReturn(false);
         when(passwordEncoder.encode("password123")).thenReturn("encodedPassword");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -53,7 +53,8 @@ class UserServiceTest {
 
     @Test
     void createUser_EmailAlreadyExists_ThrowsException() {
-        when(userRepository.existsByEmail(sampleUser.getEmail())).thenReturn(true);
+        sampleUser.setEmail(sampleUser.getEmail().toUpperCase(java.util.Locale.ROOT));
+        when(userRepository.existsByEmailIgnoreCase(sampleUser.getEmail().toLowerCase(java.util.Locale.ROOT))).thenReturn(true);
 
         assertThrows(IllegalArgumentException.class, () -> userService.createUser(sampleUser));
         verify(userRepository, never()).save(any(User.class));
@@ -72,7 +73,7 @@ class UserServiceTest {
     @Test
     void createUser_PrivilegeEscalationAttempt_AlwaysSetsCustomerRole() {
         User maliciousUser = new User("Attacker", "attacker@example.com", "pass123", "ADMIN");
-        when(userRepository.existsByEmail(maliciousUser.getEmail())).thenReturn(false);
+        when(userRepository.existsByEmailIgnoreCase(maliciousUser.getEmail())).thenReturn(false);
         when(passwordEncoder.encode("pass123")).thenReturn("encodedPassword");
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
