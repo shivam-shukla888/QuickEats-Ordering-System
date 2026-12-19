@@ -36,16 +36,17 @@ public class RiderLocationSimulatorService {
 
     @Scheduled(fixedRate = 3000)
     public void simulateRiderMovement() {
-        List<Order> activeOrders = orderRepository.findAll().stream()
-                .filter(o -> !"CANCELLED".equalsIgnoreCase(o.getStatus()))
-                .toList();
-
+        List<Order> activeOrders = orderRepository.findReadyForDeliverySimulation();
+        var ids = activeOrders.stream().map(Order::getId).collect(java.util.stream.Collectors.toSet());
+        orderProgressMap.keySet().retainAll(ids);
         for (Order order : activeOrders) {
-            double currentProgress = orderProgressMap.getOrDefault(order.getId(), 0.0);
-
-            if ("DELIVERED".equalsIgnoreCase(order.getStatus())) {
-                continue;
-            }
+            // Never move an in-transit order back to the kitchen after a restart.
+            double initial = switch (order.getStatus()) {
+                case "OUT_FOR_DELIVERY" -> 0.50;
+                case "PREPARING" -> 0.20;
+                default -> 0;
+            };
+            double currentProgress = Math.max(initial, orderProgressMap.getOrDefault(order.getId(), 0.0));
 
             // Increment progress by 0.05 per 3-second tick (~60s full cycle)
             currentProgress += 0.05;

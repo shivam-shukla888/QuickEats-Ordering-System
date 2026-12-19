@@ -46,11 +46,14 @@ class RiderLocationSimulatorTest {
         order.setId(50L);
         order.setStatus("OUT_FOR_DELIVERY");
 
-        when(orderRepository.findAll()).thenReturn(List.of(order));
+        when(orderRepository.findReadyForDeliverySimulation()).thenReturn(List.of(order));
 
         simulatorService.simulateRiderMovement();
 
         verify(orderService).broadcastStatusUpdate(any(Order.class), anyInt(), anyDouble(), anyDouble());
-        assertTrue(simulatorService.getOrderProgressMap().containsKey(50L));
+        assertTrue(simulatorService.getOrderProgressMap().get(50L) >= 0.50);
+        when(orderRepository.findReadyForDeliverySimulation()).thenReturn(List.of());
+        simulatorService.simulateRiderMovement();
+        assertTrue(simulatorService.getOrderProgressMap().isEmpty());
     }
 }

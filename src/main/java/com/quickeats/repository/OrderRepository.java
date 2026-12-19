@@ -14,6 +14,10 @@ import java.util.List;
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
+    @Query("SELECT o FROM Order o WHERE o.status IN ('CONFIRMED', 'PREPARING', 'OUT_FOR_DELIVERY') " +
+           "OR (o.status = 'PENDING' AND o.paymentMethod = 'COD')")
+    List<Order> findReadyForDeliverySimulation();
+
     List<Order> findByUserId(Long userId);
     Page<Order> findByUserId(Long userId, Pageable pageable);
 
