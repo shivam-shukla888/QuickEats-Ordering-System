@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { createPaymentOrderApi, verifyPaymentApi } from '../api/paymentApi';
 import { placeOrder } from '../api/orderApi';
 import axiosInstance from '../api/axiosInstance';
 import PaymentModal from './PaymentModal';
@@ -24,11 +25,10 @@ const CartDrawer = () => {
     setDeliveryTip,
     deliveryInstructions,
     toggleDeliveryInstruction,
-    paymentMethod,
     deliveryLocation
   } = useCart();
 
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [couponInput, setCouponInput] = useState('');
@@ -82,6 +82,7 @@ const CartDrawer = () => {
   };
 
   const handleProceedToPayment = () => {
+    if (submitting) return;
     if (!isAuthenticated) {
       setIsCartOpen(false);
       navigate('/login?redirect=cart');
@@ -92,143 +93,49 @@ const CartDrawer = () => {
     setIsPaymentModalOpen(true);
   };
 
-  const loadRazorpayScript = () => {
-    return new Promise((resolve) => {
-      if (window.Razorpay) {
-        resolve(true);
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  };
-
-  const handleConfirmOrderPlacement = async (selectedPaymentType = 'RAZORPAY') => {
+  const handleConfirmOrderPlacement = async method => {
+    if (submitting || !cartRestaurant?.id || !cartItems.length) return;
     setIsPaymentModalOpen(false);
     setSubmitting(true);
     setError('');
-
+    let order;
     try {
-      const deliveryAddrStr = deliveryLocation
-        ? `${deliveryLocation.address}${deliveryLocation.landmark ? ', ' + deliveryLocation.landmark : ''}`
-        : 'Default Address';
-
-      const orderPayload = {
-        restaurantId: cartRestaurant ? cartRestaurant.id : 1,
-        items: cartItems.map(item => ({
-          menuId: item.menuId || item.id,
-          quantity: item.quantity,
-          price: item.price,
-          itemName: item.itemName || item.name
-        })),
-        deliveryAddress: deliveryAddrStr,
-        paymentMethod: selectedPaymentType || paymentMethod || 'ONLINE',
-        tipAmount: deliveryTip || 0,
-        instructions: deliveryInstructions.join(',')
-      };
-
-      const newOrder = await placeOrder(orderPayload);
-
-      // Handle Cash on Delivery
-      if (selectedPaymentType === 'COD') {
-        clearCart();
-        setIsCartOpen(false);
-        navigate(`/orders/${newOrder.id}/track`, { state: { orderPlaced: true } });
-        return;
-      }
-
-      // Handle Razorpay Payment Checkout
-      let paymentData;
-      try {
-        const { createPaymentOrderApi } = await import('../api/paymentApi');
-        paymentData = await createPaymentOrderApi(newOrder.id);
-      } catch (payErr) {
-        console.warn('Backend payment order creation notice:', payErr);
-        paymentData = {
-          razorpayOrderId: 'order_rzp_' + newOrder.id,
-          amount: bill.grandTotal || 10,
-          currency: 'INR',
-          keyId: import.meta.env.VITE_RAZORPAY_KEY_ID || 'rzp_test_placeholderKeyId'
-        };
-      }
-
-      const scriptLoaded = await loadRazorpayScript();
-
-      if (!scriptLoaded || !window.Razorpay) {
-        // Fallback if Razorpay script CDN is blocked
-        const { verifyPaymentApi } = await import('../api/paymentApi');
-        try {
-          await verifyPaymentApi({
-            orderId: newOrder.id,
-            razorpayOrderId: paymentData.razorpayOrderId,
-            razorpayPaymentId: 'pay_test_' + Date.now(),
-            razorpaySignature: 'sig_test_' + Date.now()
-          });
-        } catch (vErr) {}
-        clearCart();
-        setIsCartOpen(false);
-        navigate(`/orders/${newOrder.id}/track`, { state: { orderPlaced: true } });
-        return;
-      }
-
-      const rzpKey = import.meta.env.VITE_RAZORPAY_KEY_ID || paymentData.keyId || 'rzp_test_placeholderKeyId';
-
-      const options = {
-        key: rzpKey,
-        amount: Math.round((paymentData.amount || bill.grandTotal || 10) * 100),
-        currency: paymentData.currency || 'INR',
-        name: 'QuickEats Food Ordering',
-        description: `Order #${newOrder.id} Checkout`,
-        order_id: paymentData.razorpayOrderId,
-        prefill: {
-          name: user?.name || 'QuickEats Customer',
-          email: user?.email || 'customer@quickeats.app'
-        },
-        theme: {
-          color: '#ea580c'
-        },
-        handler: async function (response) {
-          try {
-            const { verifyPaymentApi } = await import('../api/paymentApi');
-            await verifyPaymentApi({
-              orderId: newOrder.id,
-              razorpayOrderId: response.razorpay_order_id || paymentData.razorpayOrderId,
-              razorpayPaymentId: response.razorpay_payment_id || 'pay_' + Date.now(),
-              razorpaySignature: response.razorpay_signature || 'sig_' + Date.now()
-            });
-          } catch (vErr) {
-            console.warn('Payment verify notice:', vErr);
-          }
-          clearCart();
-          setIsCartOpen(false);
-          navigate(`/orders/${newOrder.id}/track`, { state: { paymentSuccess: true } });
-        },
-        modal: {
-          ondismiss: function () {
-            // Modal closed without completing payment - order remains PENDING / cancellable
-            clearCart();
-            setIsCartOpen(false);
-            navigate(`/orders/${newOrder.id}/track`, { state: { paymentPending: true } });
-          }
-        }
-      };
-
-      const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', async function (resp) {
-        try {
-          const { failPaymentApi } = await import('../api/paymentApi');
-          await failPaymentApi(newOrder.id, resp.error?.description || 'Payment Failed');
-        } catch (fErr) {}
-        setError('Payment failed: ' + (resp.error?.description || 'Transaction declined'));
+      order = await placeOrder({
+        restaurantId: cartRestaurant.id,
+        items: cartItems.map(({ menuId, quantity, price, itemName }) => ({ menuId, quantity, price, itemName })),
+        deliveryAddress: [deliveryLocation.address, deliveryLocation.landmark].filter(Boolean).join(', '),
+        paymentMethod: method,
+        tipAmount: bill.tip,
+        couponCode: appliedCoupon?.code,
+        expectedTotal: bill.grandTotal,
+        instructions: deliveryInstructions.join(','),
       });
-
-      rzp.open();
-
+      if (!order?.id || order.totalAmount !== bill.grandTotal) {
+        throw new Error('Order amount changed. Check your order history.');
+      }
+      if (method !== 'COD') {
+        const payment = await createPaymentOrderApi(order.id);
+        if (!payment.razorpayOrderId || payment.amount !== bill.grandTotal) {
+          throw new Error('Could not confirm the demo payment amount.');
+        }
+        const result = await verifyPaymentApi({
+          orderId: order.id,
+          razorpayOrderId: payment.razorpayOrderId,
+          razorpayPaymentId: 'demo_' + crypto.randomUUID(),
+        });
+        if (result.status !== 'SUCCESS' || result.orderId !== order.id) {
+          throw new Error('Demo payment was not confirmed.');
+        }
+      }
+      clearCart();
+      setIsCartOpen(false);
+      navigate(`/orders/${order.id}/track`, { state: { orderPlaced: true } });
     } catch (err) {
-      setError(err.response?.data?.message || err.customMessage || err.message || 'Failed to place order. Please try again.');
+      if (order?.id) {
+        setError(`Order #${order.id} was created. Payment was not confirmed. Check Orders before trying again.`);
+      } else {
+        setError(err.response?.data?.message || 'Could not confirm your order. Check Orders before retrying.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -496,10 +403,10 @@ const CartDrawer = () => {
                 </div>
 
                 <button
-                  onClick={handleProceedToPayment}
+                  disabled={submitting} onClick={handleProceedToPayment}
                   className="w-full py-3.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-black text-sm rounded-2xl shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition-all"
                 >
-                  <span>Select Payment Method • ₹{bill.grandTotal?.toFixed(2)}</span>
+                  <span>{submitting ? 'Placing order…' : 'Select Payment Method'} • ₹{bill.grandTotal?.toFixed(2)}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

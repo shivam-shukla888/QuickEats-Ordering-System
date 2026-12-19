@@ -18,6 +18,16 @@ public class CreateOrderDTO {
 
     private String deliveryAddress;
     private String paymentMethod;
+    private String couponCode;
+    private Double expectedTotal;
+
+    public String getCouponCode() { return couponCode; }
+    public void setCouponCode(String code) { couponCode = code; }
+    public Double getExpectedTotal() { return expectedTotal; }
+    public void setExpectedTotal(Double total) { expectedTotal = total; }
+
+    @jakarta.validation.constraints.DecimalMin("0")
+    @jakarta.validation.constraints.DecimalMax("10000")
     private Double tipAmount = 0.0;
     private String instructions;
 

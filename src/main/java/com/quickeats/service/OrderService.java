@@ -58,7 +58,7 @@ public class OrderService {
         Restaurant restaurant = restaurantService.getRestaurantEntityById(createOrderDTO.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurant not found with id: " + createOrderDTO.getRestaurantId()));
 
-        double computedTotal = 0.0;
+        long subtotal = 0;
         if (createOrderDTO.getItems() != null) {
             for (OrderItemDTO item : createOrderDTO.getItems()) {
                 if (item.getMenuId() == null) {
@@ -72,13 +72,19 @@ public class OrderService {
                 }
 
                 item.setPrice(menu.getPrice());
-                if (item.getItemName() == null || item.getItemName().trim().isEmpty()) {
-                    item.setItemName(menu.getItemName());
+                item.setItemName(menu.getItemName());
+                if (item.getQuantity() == null || item.getQuantity() < 1) {
+                    throw new IllegalArgumentException("Select at least one of each item");
                 }
-                computedTotal += menu.getPrice() * item.getQuantity();
+                subtotal = Math.addExact(subtotal, Math.multiplyExact(OrderPricing.paise(menu.getPrice()), item.getQuantity()));
             }
         }
-        Double totalAmount = computedTotal;
+        double tip = createOrderDTO.getTipAmount() == null ? 0 : createOrderDTO.getTipAmount();
+        long payable = OrderPricing.total(subtotal, createOrderDTO.getCouponCode(), tip);
+        if (createOrderDTO.getExpectedTotal() != null && OrderPricing.paise(createOrderDTO.getExpectedTotal()) != payable) {
+            throw new IllegalArgumentException("Menu prices changed. Refresh your cart before placing the order.");
+        }
+        double totalAmount = payable / 100.0;
 
         try {
             String orderItemsJson = objectMapper.writeValueAsString(createOrderDTO.getItems());

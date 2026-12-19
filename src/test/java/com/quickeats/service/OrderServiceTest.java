@@ -84,7 +84,7 @@ class OrderServiceTest {
 
         assertNotNull(responseDTO);
         assertEquals(1001L, responseDTO.getId());
-        assertEquals(25.0, responseDTO.getTotalAmount());
+        assertEquals(27.24, responseDTO.getTotalAmount());
         assertEquals("PENDING", responseDTO.getStatus());
         verify(orderRepository, times(1)).save(any(Order.class));
     }
@@ -140,7 +140,7 @@ class OrderServiceTest {
         OrderResponseDTO responseDTO = orderService.placeOrder(createOrderDTO);
 
         assertNotNull(responseDTO);
-        assertEquals(25.0, responseDTO.getTotalAmount(), "Total amount should be recomputed using DB price (12.50 * 2)");
+        assertEquals(27.24, responseDTO.getTotalAmount(), "Total amount should be recomputed using DB price (12.50 * 2), 0.99 packaging and 1.25 tax");
     }
 
     @Test
