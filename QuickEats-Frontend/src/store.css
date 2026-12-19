@@ -1,0 +1,109 @@
+:root { --chilli:#d83b12; --ink:#261d17; --line:#e9e5df; }
+button,select {cursor:pointer}
+button:disabled{cursor:wait;opacity:.65}
+:focus-visible{outline:3px solid #007556;outline-offset:3px}
+.mast {position:sticky;top:0;z-index:40;background:white;border-bottom:1px solid var(--line)}
+.mast nav,.mast a,.mast button,.line,.filters,.filters button,.action,.eyebrow,.step,.add,.rating,.eta,.menu>a,.special,.feast form {display:flex;align-items:center;gap:8px}
+.mast nav{max-width:1280px;padding:0 32px;height:80px;margin:auto;gap:28px;color:var(--ink);font-weight:600;font-size:15px}
+.mast .brand{font-size:27px;font-weight:900;letter-spacing:-1.6px;gap:0}
+.brand svg{background:var(--chilli);padding:5px;color:white;border-radius:12px; margin-right:8px;transform:rotate(-9deg)}
+.brand span,.where svg,.eyebrow,.auth a,.menu>a,.empty button {color:var(--chilli)}
+.where{margin-right:auto;min-width:0;border-left:1px solid var(--line);padding-left:24px}
+.where span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:245px}
+.where svg{flex-shrink:0}
+.action,.add,.step{background:var(--chilli);color:white;justify-content:center;padding:12px 20px;border-radius:15px;font-weight:700}
+.action:hover,.add:hover{background:#af2c08}
+.mast .action{border-radius:99px; padding:11px 18px}
+.action b{border-radius:20px;background:white;color:var(--chilli);min-width:21px;font-size:13px}
+.feast{background:#ffe4be url(/feast.webp) center/cover no-repeat;border-radius:30px;padding:clamp(34px,3.4vw,52px) 5%;color:var(--ink)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.feast h1{font-size:clamp(54px,5.1vw,78px);font-weight:800;line-height:.99;letter-spacing:-.067em;margin:16px 0 30px}
+.feast em{color:var(--chilli);font-family:Georgia,serif;font-size:1.1em;letter-spacing:-.05em}
+.feast form{background:white;border-radius:18px;padding:8px 8px 8px 20px;max-width:45%;box-shadow:0 6px 25px #76360016;color:#796e62;gap:12px}
+.feast input{min-width:0;flex:1;color:var(--ink);font-size:15px}
+.feast input::placeholder{color:#776f68}
+.feast .action{padding:11px;border-radius:13px}
+#restaurants{margin:36px 0;scroll-margin-top:105px}
+.line,.special{justify-content:space-between}
+#restaurants h2,.menu h1,.auth h1{font-size:clamp(24px,2vw,32px);font-weight:800;letter-spacing:-1.1px}
+.filters{gap:10px;overflow:auto;padding:4px;margin:15px -4px 20px;scrollbar-width:none}
+.filters button,#restaurants select{border:1px solid #ddd9d4;border-radius:24px;padding:10px 19px;font-size:14px;font-weight:600;white-space:nowrap}
+.filters button:hover,.add{background:#fff2ea;color:#c0350c;border:1px solid #ffd3be}
+.add:hover{color:white}
+.filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+.kitchens,.dishes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.cover{position:relative;aspect-ratio:1.53;border-radius:21px;overflow:hidden;background:#fff0dc;margin-bottom:14px}
+.photo{display:block;width:100%;height:100%;background:url(/dishes.webp) no-repeat;background-size:406% 406%;transition:transform .25s}
+.cover .photo{height:auto;aspect-ratio:1;position:absolute;top:50%;transform:translateY(-50%)}
+.kitchen:hover .photo{transform:translateY(-50%) scale(1.055)}
+.eta,.rating{font-size:12px;font-weight:bold;border-radius:9px;gap:4px;padding:5px 8px}
+.eta{position:absolute;bottom:12px;left:12px;background:white}
+.rating{background:#167344;color:white}
+.kitchen h3,.menu h3{font-size:18px;line-height:1.3;letter-spacing:-.5px;font-weight:800}
+.kitchen p,.menu p,.auth p,.auth small,.special{color:#726a64;font-size:14px;margin-top:5px}
+.special{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+.special b{color:var(--ink)}
+.auth{max-width:940px;margin:3vh auto;display:grid;grid-template-columns:42% 1fr;border-radius:26px;overflow:hidden;border:1px solid var(--line);box-shadow:0 15px 60px #3417000b}
+.auth-photo{background:url(/feast.webp) 83% center/cover}
+.auth form{padding:10%;min-width:0}
+.auth label,.auth small{display:block;font-weight:600;font-size:14px;margin-top:20px}
+.auth small{font-size:12px;font-weight:400}
+.auth input{display:block;border:1px solid #d6d0ca;border-radius:12px;width:100%;padding:13px 42px 13px 14px;margin-top:6px;font-weight:400}
+.reveal{display:block;margin:-48px 0 4px auto;padding:10px;position:relative}
+.auth .action{width:100%;margin:24px 0 16px}
+.auth a{font-weight:700}
+.auth [role=alert]{color:#ac1717;margin-top:15px}
+.menu{max-width:1100px;margin:auto}
+.menu>a{margin-bottom:22px;font-weight:600}
+.menu h1{font-size:36px}
+.dishes{grid-template-columns:1fr 1fr;margin:26px 0}
+.dishes article{display:grid;grid-template-columns:34% 1fr;border:1px solid var(--line);padding:14px;border-radius:22px;gap:18px}
+.dishes .photo{height:auto;aspect-ratio:1;align-self:center;border-radius:15px}
+.dishes article>div{display:flex;flex-direction:column}
+.menu small{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#955130;margin-bottom:5px}
+.menu .line{margin-top:auto;padding-top:14px}
+.step,.add{padding:0;height:39px;min-width:94px;border-radius:12px}
+.step button{padding:10px}
+.step svg{width:16px}
+.viewcart{position:sticky;bottom:20px;margin:auto;box-shadow:0 5px 24px #7a260933}
+@media(max-width:1000px){
+  .kitchens{grid-template-columns:1fr 1fr}
+  .dishes{grid-template-columns:1fr}
+  .dishes article{grid-template-columns:min(30%,170px) 1fr}
+  .mast nav{gap:16px;padding:0 24px}
+  .feast form{max-width:55%}
+  .feast{background-position:41% center}
+}
+@media(max-width:760px){
+  .mast nav{height:auto;flex-wrap:wrap;gap:8px 13px;padding:12px 14px 8px;font-size:14px}
+  .mast .brand{margin-right:auto;font-size:22px}
+  .brand svg{width:29px;height:29px;margin-right:5px}
+  .mast .action{padding:9px 11px;gap:5px;font-size:13px}
+  .mast a:not(.brand) span{display:none}
+  .where{order:5;width:100%;font-size:13px;border:none;padding:3px 0}
+  .feast{background-position:53% center;border-radius:21px;padding:24px 16px 15px}
+  .feast h1{font-size:clamp(36px,8.7vw,51px);margin:12px 0 33px}
+  .eyebrow{font-size:9px;letter-spacing:1px}
+  .feast form{max-width:none;gap:7px;padding:6px 6px 6px 12px;border-radius:14px}
+  .feast input{font-size:14px}
+  .feast .action{padding:8px}
+  #restaurants{margin-top:23px}
+  #restaurants h2{font-size:21px}
+  #restaurants select{width:90px;padding:9px;font-size:13px}
+  .filters button{padding:9px 14px;font-size:13px}
+  .filters{margin:10px -4px 14px}
+  .auth{display:block;margin:0 auto}
+  .auth-photo{height:120px;background-position:right 45%}
+  .auth form{padding:24px 19px}
+  .dishes article{padding:10px;gap:12px}
+  .menu h3{font-size:16px}
+  .menu p{font-size:13px}
+  .menu h1{font-size:27px}
+  .dishes{gap:13px}
+}
+@media(max-width:540px){
+  .kitchens{grid-template-columns:1fr}
+  .cover{aspect-ratio:2;margin-bottom:10px}
+  .feast{background-position:51% center}
+  .special{margin-top:8px;padding-top:8px}
+}
