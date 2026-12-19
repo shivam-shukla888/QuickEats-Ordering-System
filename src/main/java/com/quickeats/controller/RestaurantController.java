@@ -27,6 +27,11 @@ public class RestaurantController {
     @Autowired
     private RestaurantService restaurantService;
 
+    @GetMapping("/catalogue")
+    public RestaurantService.Catalogue catalogue() {
+        return restaurantService.catalogue();
+    }
+
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'RESTAURANT_OWNER', 'RESTAURANT', 'OWNER')")
     public ResponseEntity<RestaurantResponseDTO> createRestaurant(@Valid @RequestBody RestaurantRequestDTO restaurantDTO) {

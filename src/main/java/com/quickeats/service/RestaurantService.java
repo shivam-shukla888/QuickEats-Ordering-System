@@ -41,6 +41,17 @@ public class RestaurantService {
         return dto;
     }
 
+    public record Catalogue(List<RestaurantResponseDTO> restaurants, List<MenuResponseDTO> menu) {}
+
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Catalogue catalogue() {
+        var byId = org.springframework.data.domain.Sort.by("id");
+        var restaurants = restaurantRepository.findAll(byId).stream()
+                .map(RestaurantResponseDTO::fromEntity).map(this::enrichWithRating).toList();
+        var menu = menuRepository.findAll(byId).stream().map(MenuResponseDTO::fromEntity).toList();
+        return new Catalogue(restaurants, menu);
+    }
+
     public RestaurantResponseDTO createRestaurant(RestaurantRequestDTO dto) {
         Restaurant restaurant = new Restaurant(dto.getName(), dto.getAddress(), dto.getCuisineType());
         Restaurant saved = restaurantRepository.save(restaurant);

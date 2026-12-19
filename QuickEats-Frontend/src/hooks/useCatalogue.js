@@ -1,13 +1,18 @@
 import { useState, useEffect } from 'react';
-import { getRestaurants, getRestaurantById } from '../api/restaurantApi';
+import api from '../api/axiosInstance';
+import { getRestaurantById } from '../api/restaurantApi';
 import { getMenuByRestaurant } from '../api/menuApi';
 import preview from '../preview.json';
 
 async function loadCatalogue(id) {
-  const restaurants = id ? [await getRestaurantById(id)] : (await getRestaurants(0,100)).content;
-  const dishes = await Promise.all(restaurants.map(r=>getMenuByRestaurant(r.id)));
-  if (!dishes.every(Array.isArray)) throw new Error('Menu unavailable');
-  return { restaurants, menu: dishes.flat() };
+  if (!id) {
+    const { data } = await api.get('/api/restaurants/catalogue');
+    if (!Array.isArray(data.menu) || !Array.isArray(data.restaurants)) throw new Error('Catalogue unavailable');
+    return data;
+  }
+  const [restaurant, menu] = await Promise.all([getRestaurantById(id), getMenuByRestaurant(id)]);
+  if (!Array.isArray(menu)) throw new Error('Menu unavailable');
+  return { restaurants: [restaurant], menu };
 }
 
 export function useCatalogue(id) {
