@@ -50,6 +50,12 @@ Open [localhost:5173](http://localhost:5173/). Vite uses the local backend in de
 | QuickEats-Frontend | `npm test` | Delivery threshold, discount limits, rounding and invalid inputs |
 | QuickEats-Frontend | `npm run build` | Production assets in dist |
 
+## Browser regression check
+
+With the seeded local API running and Vite at http://localhost:5173, install Python Playwright with `python -m pip install playwright` and `python -m playwright install chromium`. Run `python QuickEats-Frontend/tests/checkout.py` from the repository root. The test uses disposable local customers for desktop and mobile, blocks external calls, and checks cart reload, coupon pricing, registration, payment, order history, rejected passwords and sign-in after logout.
+
+The store displays a bundled preview of the seed menu while the API wakes up. Checkout checks the live menu and backend pricing version. The public Vercel host forwards REST requests to Render. Other hosts use VITE_API_URL or the configured default. Socket connections go to the API directly.
+
 ## Deployment and configuration
 
 The [Spring Boot backend](src/main/java/com/quickeats) builds via the root [Dockerfile](Dockerfile). The [Vite frontend](QuickEats-Frontend) deploys separately from QuickEats-Frontend on Vercel. Configure environment variables through the host or process environment. See [.env.example](.env.example) for variable names.

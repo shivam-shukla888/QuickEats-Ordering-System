@@ -104,7 +104,7 @@ button:disabled{cursor:wait;opacity:.65}
 @media(max-width:540px){
   .kitchens{grid-template-columns:1fr}
   .cover{aspect-ratio:2;margin-bottom:10px}
-  .feast{background-position:51% center}
+  .feast{background-position:34% center;background-image:linear-gradient(90deg,#ffe5c5 8%,#ffe5c5bb 45%,transparent 64%),url(/feast.webp)}
   .special{margin-top:8px;padding-top:8px}
 }
 .bag{margin:0 0 0 auto;width:min(100%,460px);max-width:100%;height:100dvh;max-height:100dvh;color:var(--ink);font-size:14px}
