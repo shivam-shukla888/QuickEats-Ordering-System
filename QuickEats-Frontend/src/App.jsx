@@ -8,14 +8,11 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import AiChatWidget from './components/AiChatWidget';
-import MobileBottomNav from './components/MobileBottomNav';
-import MobileCartBanner from './components/MobileCartBanner';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import HomePage from './pages/HomePage';
 const RestaurantDetailPage = lazy(() => import('./pages/RestaurantDetailPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage'));
 const OrderHistoryPage = lazy(() => import('./pages/OrderHistoryPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -25,7 +22,7 @@ const AppContent = () => {
   const { notificationBanner, clearBanner } = useFcmNotification();
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans relative">
+    <div className="min-h-screen flex flex-col bg-white text-stone-900 relative">
       {/* Foreground Push Notification Banner Toast */}
       {notificationBanner && (
         <div className="fixed top-20 right-6 z-50 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-orange-500/40 flex items-start gap-3 max-w-sm animate-in slide-in-from-top-5">
@@ -48,16 +45,14 @@ const AppContent = () => {
       <Navbar />
       <CartDrawer />
       <AiChatWidget />
-      <MobileCartBanner />
-      <MobileBottomNav />
       
-      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-24 md:pb-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-10">
         <Suspense fallback={<LoadingSpinner />} >
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/restaurant/:id" element={<RestaurantDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/register" element={<LoginPage register key="register" />} />
           
           {/* Protected Routes */}
           <Route
