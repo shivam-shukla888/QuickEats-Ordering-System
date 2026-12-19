@@ -368,7 +368,7 @@ const OrderTrackingPage = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex justify-between items-center text-sm font-black">
-            <span className="text-slate-700">Grand Total Paid</span>
+            <span className="text-slate-700">{order.paymentMethod === 'COD' ? 'Due on delivery' : 'Order total'}</span>
             <span className="text-xl text-orange-600">₹{order.totalAmount.toFixed(2)}</span>
           </div>
         </div>

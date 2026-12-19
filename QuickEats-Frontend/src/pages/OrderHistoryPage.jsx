@@ -51,6 +51,10 @@ const OrderHistoryPage = () => {
             <CheckCircle2 className="w-3.5 h-3.5" /> Delivered
           </span>
         );
+      case 'CONFIRMED':
+        return <span className="font-bold text-emerald-700 text-xs">Confirmed</span>;
+      case 'PAYMENT_FAILED':
+        return <span className="font-bold text-red-700 text-xs">Payment failed</span>;
       case 'CANCELLED':
         return (
           <span className="px-3 py-1 bg-red-100 text-red-800 font-extrabold text-xs rounded-full flex items-center gap-1 border border-red-300">

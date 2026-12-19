@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
+import axiosInstance from '../api/axiosInstance';
 import { calculateOrder, offers } from '../utils/pricing';
 
 function readStored(key, fallback) {
@@ -33,12 +34,27 @@ export const CartProvider = ({ children }) => {
 
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  // Indian Consumer Psychology State Additions
+  // During rolling deployments the older API only charges the item subtotal.
+  const [pricing, setPricing] = useState('loading');
+  useEffect(() => {
+    if (!isCartOpen) return;
+    let current = true;
+    setPricing('loading');
+    axiosInstance.get('/api/health').then(({ data }) => {
+      if (!current) return;
+      if (data.status !== 'UP') throw new Error('Service not ready');
+      setPricing(data.checkout === 'paise-v1' ? 'full' : 'subtotal');
+    }).catch(() => {
+      if (current) setPricing('offline');
+    });
+    return () => { current = false; };
+  }, [isCartOpen]);
+
   const [appliedCoupon, setAppliedCoupon] = useState(null);
 
   const [deliveryTip, setDeliveryTip] = useState(0);
   const [deliveryInstructions, setDeliveryInstructions] = useState([]);
-  const [paymentMethod, setPaymentMethod] = useState('UPI_GPLAY'); // Default to GPay UPI in India
+
 
   const [deliveryLocation, setDeliveryLocation] = useState(() => {
     return readStored('quickeats_location', {
@@ -119,7 +135,11 @@ export const CartProvider = ({ children }) => {
     );
   };
 
-  const calculateBill = () => calculateOrder(cartItems, appliedCoupon?.code, deliveryTip);
+  const calculateBill = () => {
+    const bill = calculateOrder(cartItems, appliedCoupon?.code, deliveryTip);
+    if (pricing === 'full') return bill;
+    return { ...calculateOrder([]), itemTotal: bill.itemTotal, grandTotal: bill.itemTotal };
+  };
   const getItemTotal = () => calculateBill().itemTotal;
 
   return (
@@ -141,8 +161,7 @@ export const CartProvider = ({ children }) => {
         setDeliveryTip,
         deliveryInstructions,
         toggleDeliveryInstruction,
-        paymentMethod,
-        setPaymentMethod,
+        pricing,
         deliveryLocation,
         setDeliveryLocation
       }}

@@ -10,6 +10,7 @@ import { X, ShoppingBag, Plus, Minus, Trash2, MapPin, ArrowRight, Tag, HeartHand
 
 const CartDrawer = () => {
   const {
+    pricing,
     cartItems,
     cartRestaurant,
     isCartOpen,
@@ -61,7 +62,7 @@ const CartDrawer = () => {
         }
       }
     };
-    if (isCartOpen) {
+    if (isCartOpen && cartRestaurant?.id) {
       fetchUpsells();
     }
     return () => { isMounted = false; };
@@ -106,16 +107,16 @@ const CartDrawer = () => {
         deliveryAddress: [deliveryLocation.address, deliveryLocation.landmark].filter(Boolean).join(', '),
         paymentMethod: method,
         tipAmount: bill.tip,
-        couponCode: appliedCoupon?.code,
+        couponCode: pricing === 'full' ? appliedCoupon?.code : undefined,
         expectedTotal: bill.grandTotal,
         instructions: deliveryInstructions.join(','),
       });
-      if (!order?.id || order.totalAmount !== bill.grandTotal) {
+      if (!order?.id || Math.round(order.totalAmount * 100) !== Math.round(bill.grandTotal * 100)) {
         throw new Error('Order amount changed. Check your order history.');
       }
       if (method !== 'COD') {
         const payment = await createPaymentOrderApi(order.id);
-        if (!payment.razorpayOrderId || payment.amount !== bill.grandTotal) {
+        if (!payment.razorpayOrderId || Math.round(payment.amount * 100) !== Math.round(bill.grandTotal * 100)) {
           throw new Error('Could not confirm the demo payment amount.');
         }
         const result = await verifyPaymentApi({
@@ -150,7 +151,7 @@ const CartDrawer = () => {
 
   return (
     <>
-      <div className="fixed inset-0 z-50 overflow-hidden">
+      <div inert={submitting} className="fixed inset-0 z-50 overflow-hidden">
         {/* Backdrop */}
         <div
           className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
@@ -276,6 +277,7 @@ const CartDrawer = () => {
                     </div>
                   </div>
 
+                  {pricing === 'full' && <>
                   {/* Delivery Partner Tip */}
                   <div className="p-3.5 bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl space-y-2">
                     <div className="flex items-center justify-between text-xs font-bold text-slate-800">
@@ -346,6 +348,7 @@ const CartDrawer = () => {
                     )}
                   </div>
 
+                  </>}
                   {/* Itemized Bill Breakdown */}
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
                     <p className="font-extrabold text-slate-900 border-b border-slate-200 pb-1.5 uppercase text-[10px] tracking-wider">Bill Summary</p>
@@ -353,6 +356,7 @@ const CartDrawer = () => {
                       <span>Item Total</span>
                       <span className="font-bold text-slate-800">₹{bill.itemTotal?.toFixed(2)}</span>
                     </div>
+                    {pricing === 'full' && <>
                     <div className="flex justify-between text-slate-600">
                       <span>Delivery Fee</span>
                       <span className="font-bold text-slate-800">
@@ -382,6 +386,7 @@ const CartDrawer = () => {
                       </div>
                     )}
 
+                    </>}
                     <div className="pt-2 border-t border-slate-200 flex justify-between items-center text-sm font-black text-slate-900">
                       <span>To Pay</span>
                       <span className="text-lg text-orange-600">₹{bill.grandTotal?.toFixed(2)}</span>
@@ -403,10 +408,10 @@ const CartDrawer = () => {
                 </div>
 
                 <button
-                  disabled={submitting} onClick={handleProceedToPayment}
+                  disabled={submitting || pricing === 'loading' || pricing === 'offline'} onClick={handleProceedToPayment}
                   className="w-full py-3.5 bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-black text-sm rounded-2xl shadow-lg shadow-orange-600/30 flex items-center justify-center gap-2 transition-all"
                 >
-                  <span>{submitting ? 'Placing order…' : 'Select Payment Method'} • ₹{bill.grandTotal?.toFixed(2)}</span>
+                  <span>{submitting ? 'Placing order…' : pricing === 'loading' ? 'Checking prices…' : pricing === 'offline' ? 'Offline · reopen cart to retry' : 'Select Payment Method'} • ₹{bill.grandTotal?.toFixed(2)}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
