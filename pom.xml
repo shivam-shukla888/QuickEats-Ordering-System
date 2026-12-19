@@ -122,6 +122,13 @@
 
 	<build>
 		<finalName>app</finalName>
+        <resources>
+            <resource><directory>src/main/resources</directory></resource>
+            <resource>
+                <directory>QuickEats-Frontend/src</directory>
+                <includes><include>preview.json</include></includes>
+            </resource>
+        </resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
