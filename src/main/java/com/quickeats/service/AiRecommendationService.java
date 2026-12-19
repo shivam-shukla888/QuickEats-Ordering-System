@@ -91,7 +91,7 @@ public class AiRecommendationService {
         for (Menu menu : allMenuItems) {
             String restName = (menu.getRestaurant() != null) ? menu.getRestaurant().getName() : "QuickEats";
             String cuisine = (menu.getRestaurant() != null) ? menu.getRestaurant().getCuisineType() : "Standard";
-            availableCatalogStr.append(String.format("- Item: '%s' | Restaurant: '%s' | Cuisine: '%s' | Price: $%.2f | Description: %s\n",
+            availableCatalogStr.append(String.format("- Item: '%s' | Restaurant: '%s' | Cuisine: '%s' | Price: ₹%.2f | Description: %s\n",
                     menu.getItemName(),
                     restName,
                     cuisine,
@@ -117,7 +117,7 @@ public class AiRecommendationService {
 
         String userPrompt = String.format("""
                 User Preferred Cuisine: %s
-                Average Order Value: $%.2f
+                Average Order Value: ₹%.2f
                 Past Ordered Items Summary: %s
                 
                 Available Catalog:

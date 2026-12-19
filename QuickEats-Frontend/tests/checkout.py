@@ -22,7 +22,7 @@ with sync_playwright() as driver:
             p.get_by_label('Open cart', exact=True).click()
             p.get_by_placeholder('Try WELCOME50 or QUICKEATS').fill('WELCOME50')
             p.get_by_text('Apply', exact=True).click()
-            p.get_by_text('Sign in to checkout • ₹14.72').click()
+            p.get_by_text('Sign in to checkout • ₹257.45').click()
             p.locator('a[href*="/register?redirect=cart"]').click()
             p.locator('#register-name').fill('Demo Shopper')
             email = uuid.uuid4().hex + '@example.invalid'
@@ -30,10 +30,10 @@ with sync_playwright() as driver:
             p.locator('#register-email').fill(email)
             p.locator('#register-password').fill(password)
             p.get_by_text('Create Account', exact=True).click()
-            p.get_by_text('Select Payment Method • ₹14.72').click()
+            p.get_by_text('Select Payment Method • ₹257.45').click()
             if width == 1440:
                 p.get_by_text('UPI simulator').click()
-            p.get_by_text('Place demo order · ₹14.72').click()
+            p.get_by_text('Place demo order · ₹257.45').click()
             p.wait_for_url('**/track')
             p.get_by_text('Butter Chicken', exact=True).first.wait_for()
             p.goto('http://localhost:5173/orders/history')

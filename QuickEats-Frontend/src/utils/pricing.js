@@ -1,7 +1,7 @@
 // Match OrderPricing.java. Work in whole paise and round each charge once.
 export const offers = new Map([
-  ['WELCOME50', '50% off up to ₹5'],
-  ['QUICKEATS', 'Up to ₹3 off'],
+  ['WELCOME50', '50% off up to ₹100'],
+  ['QUICKEATS', 'Up to ₹50 off'],
   ['FREEDEL', 'Free delivery'],
 ]);
 
@@ -15,10 +15,10 @@ export function calculateOrder(items, code = '', tip = 0) {
     }
     return sum + Math.round(item.price * 100) * item.quantity;
   }, 0);
-  const discount = code === 'WELCOME50' ? Math.min(Math.round(subtotal / 2), 500)
-    : code === 'QUICKEATS' ? Math.min(subtotal, 300) : 0;
-  const delivery = !subtotal || subtotal > 2000 || code === 'FREEDEL' ? 0 : 299;
-  const packaging = subtotal ? 99 : 0;
+  const discount = code === 'WELCOME50' ? Math.min(Math.round(subtotal / 2), 10000)
+    : code === 'QUICKEATS' ? Math.min(subtotal, 5000) : 0;
+  const delivery = !subtotal || subtotal >= 29900 || code === 'FREEDEL' ? 0 : 2900;
+  const packaging = subtotal ? 1200 : 0;
   const tax = Math.round(subtotal / 20);
   const gratuity = subtotal ? Math.round(tip * 100) : 0;
   return {

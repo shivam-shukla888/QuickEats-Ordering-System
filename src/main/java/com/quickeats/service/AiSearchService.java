@@ -57,7 +57,7 @@ public class AiSearchService {
                   "restaurantName": string or null (e.g. "Pizza Hut", "Burger King", "Spice Villa", "Dragon Wok", "Sushi Spot"),
                   "cuisineType": string or null (e.g. "Indian", "Italian", "Chinese", "American", "Japanese"),
                   "minPrice": number or null (e.g. 10.0 for "above 10", "between 10 and 20"),
-                  "maxPrice": number or null (e.g. 20.0 for "under 20", "below $15"),
+                  "maxPrice": number or null (e.g. 200.0 for "under 200", "below ₹150"),
                   "isVeg": boolean or null (true for "veg", "vegetarian", "pure veg"; false for "chicken", "beef", "meat", "non-veg"),
                   "spiceLevel": "MILD" or "MEDIUM" or "HOT" or null (e.g. "HOT" for "spicy", "fire", "chili"; "MILD" for "sweet", "plain"),
                   "addressKeywords": string or null (e.g. "Oak Ave", "Curry Lane", "Main St"),

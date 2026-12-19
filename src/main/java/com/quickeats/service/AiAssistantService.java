@@ -50,7 +50,7 @@ public class AiAssistantService {
 
         List<Menu> allMenus = menuRepository.findAll();
         String catalogSummary = allMenus.stream()
-                .map(m -> String.format("ID:%d, Name:\"%s\", Price:$%.2f, Restaurant:\"%s\", Cuisine:\"%s\", Veg:%b, Spice:%s, Description:\"%s\"",
+                .map(m -> String.format("ID:%d, Name:\"%s\", Price:₹%.2f, Restaurant:\"%s\", Cuisine:\"%s\", Veg:%b, Spice:%s, Description:\"%s\"",
                         m.getId(), m.getItemName(), m.getPrice(),
                         m.getRestaurant() != null ? m.getRestaurant().getName() : "Unknown",
                         m.getRestaurant() != null ? m.getRestaurant().getCuisineType() : "Unknown",

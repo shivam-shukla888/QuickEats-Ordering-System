@@ -45,7 +45,7 @@ export const CartProvider = ({ children }) => {
       axiosInstance.get('/api/restaurants/' + cartRestaurant.id + '/menu')
     ]).then(([health, menu]) => {
       if (!current) return;
-      if (health.data.checkout !== 'paise-v1') throw new Error('Service not ready');
+      if (health.data.checkout !== 'inr-v2') throw new Error('Service not ready');
       const valid = cartItems.every(item => menu.data.some(m =>
         m.id === item.menuId && m.itemName === item.itemName && m.price === item.price));
       setPricing(valid ? 'full' : 'changed');

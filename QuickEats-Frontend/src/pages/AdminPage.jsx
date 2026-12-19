@@ -303,7 +303,7 @@ const AdminPage = () => {
                 step="0.01"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder="14.99"
+                placeholder="329.00"
                 className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"
                 required
               />

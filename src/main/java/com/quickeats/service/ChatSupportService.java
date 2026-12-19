@@ -55,7 +55,7 @@ public class ChatSupportService {
                     String restaurantName = (order.getRestaurant() != null) ? order.getRestaurant().getName() : "Unknown Restaurant";
                     String formattedDate = (order.getOrderTime() != null) ? order.getOrderTime().format(DATE_FORMATTER) : "N/A";
 
-                    orderContext.append(String.format("- Order #%d: Restaurant: %s | Status: %s | Amount: $%.2f | Date: %s | Items: %s\n",
+                    orderContext.append(String.format("- Order #%d: Restaurant: %s | Status: %s | Amount: ₹%.2f | Date: %s | Items: %s\n",
                             order.getId(),
                             restaurantName,
                             order.getStatus(),

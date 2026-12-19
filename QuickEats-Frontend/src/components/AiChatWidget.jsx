@@ -62,7 +62,7 @@ const AiChatWidget = () => {
   };
 
   const quickChips = [
-    'Dinner for 2 under $25',
+    'Dinner for 2 under ₹500',
     'Butter Chicken & Naan',
     'Best veg starters',
     'North Indian specials'

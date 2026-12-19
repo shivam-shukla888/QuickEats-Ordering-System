@@ -39,23 +39,23 @@ class CheckoutFlowTest {
 
     @Test void fullDemoCheckout() throws Exception {
         Restaurant restaurant = restaurants.save(new Restaurant("Cafe","Delhi","Indian"));
-        Menu item = menus.save(new Menu(restaurant,"Dal",14.99,"Lunch"));
+        Menu item = menus.save(new Menu(restaurant,"Dal",329.00,"Lunch"));
         var customer = Map.of("email","checkout@example.invalid","name","Demo","role","CUSTOMER","password","LocalDemo800");
         JsonNode auth = mapper.readTree(mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsBytes(customer))).andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsByteArray());
         String bearer = "Bearer " + auth.path("accessToken").asText();
         var body = Map.of("restaurantId",restaurant.getId(),"paymentMethod","UPI",
-                "couponCode","WELCOME50","expectedTotal",14.72,"items", List.of(Map.of(
-                "menuId",item.getId(),"price",14.99,"quantity",1,"itemName","Dal")));
+                "couponCode","WELCOME50","expectedTotal",257.45,"items", List.of(Map.of(
+                "menuId",item.getId(),"price",329.00,"quantity",1,"itemName","Dal")));
         JsonNode order = mapper.readTree(mvc.perform(post("/api/orders").header("Authorization",bearer)
                 .contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(body)))
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.totalAmount").value(14.72))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.totalAmount").value(257.45))
                 .andReturn().getResponse().getContentAsByteArray());
         long id = order.path("id").asLong();
         JsonNode payment = mapper.readTree(mvc.perform(post("/api/payments/create-order/{id}",id)
                 .header("Authorization",bearer)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.amount").value(14.72)).andReturn().getResponse().getContentAsByteArray());
+                .andExpect(jsonPath("$.amount").value(257.45)).andReturn().getResponse().getContentAsByteArray());
         var verification = Map.of("orderId",id,"razorpayOrderId",payment.path("razorpayOrderId").asText(),
                 "razorpayPaymentId","demo_checkout");
         mvc.perform(post("/api/payments/verify").header("Authorization",bearer).contentType(MediaType.APPLICATION_JSON)
