@@ -132,3 +132,7 @@ body:has(.bag[open]){overflow:hidden}
 .empty{padding:60px 15px;text-align:center}
 .empty svg{margin:0 auto 20px;color:var(--chilli)}
 .empty button{font-weight:bold;padding:14px}
+@media(max-width:760px){
+  .explore-head{align-items:stretch;flex-direction:column}
+  #restaurants .explore-head select{width:48%;padding:10px 14px}
+}

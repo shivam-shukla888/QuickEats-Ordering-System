@@ -141,12 +141,16 @@ const CartDrawer = () => {
             </div>
           </div>)}
           <button className="more" onClick={()=>{close(); navigate('/restaurant/'+cartRestaurant.id);}}>+ Add more dishes</button>
+          <p className="text-sm text-green-800">{bill.deliveryFee
+            ? 'Add ₹'+(299-bill.itemTotal).toLocaleString('en-IN')+' more for free delivery'
+            : 'Free delivery applied'}</p>
           <div className="destination"><MapPin size={18}/>{deliveryLocation.address}</div>
           {appliedCoupon ? <div className="line deal">{appliedCoupon.code} applied <button onClick={removeCoupon}>Remove</button></div> :
             <form className="line" onSubmit={handleApplyCoupon}>
               <input aria-label="Coupon code" placeholder="Try WELCOME50 or QUICKEATS" value={couponInput} onChange={e=>setCouponInput(e.target.value)}/>
               <button>Apply</button>
             </form>}
+          {!appliedCoupon && <p className="text-xs text-stone-600 mt-2">WELCOME50 · 50% off up to ₹100<br/>QUICKEATS · Up to ₹50 off<br/>FREEDEL · Free delivery</p>}
           {couponMessage && <p role="status">{couponMessage}</p>}
           <details><summary>Delivery instructions &amp; tip</summary>
             {Object.entries({DONT_RING:'Don’t ring bell',LEAVE_DOOR:'Leave with guard',CALL_ARRIVE:'Call on arrival',NO_CUTLERY:'Skip cutlery'}).map(([id,label])=>

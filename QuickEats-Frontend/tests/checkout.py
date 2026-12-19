@@ -11,6 +11,17 @@ with sync_playwright() as driver:
         try:
             p.goto('http://localhost:5173/')
             p.locator('.kitchen').first.wait_for()
+            assert p.locator('.kitchen').count() == 12
+            p.get_by_label('Dish budget').select_option('99')
+            for price in p.locator('.special b').all_inner_texts():
+                assert int(price.removeprefix('₹')) <= 99
+            p.get_by_label('Dish budget').select_option('')
+            p.get_by_label('Search dishes and restaurants').fill('onion uttapam')
+            p.locator('.kitchen').first.click()
+            p.locator('article').first.wait_for()
+            assert p.locator('article h3').first.inner_text() == 'Onion Uttapam'
+            assert p.locator('article').count() == 8
+            p.locator('.menu > a').click()
             p.get_by_label('Search dishes and restaurants').fill('biryani')
             assert p.locator('.kitchen').count() == 1
             p.get_by_label('Clear search').click()

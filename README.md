@@ -8,12 +8,12 @@ A full-stack restaurant ordering demo built with React 19, Vite, Spring Boot 3 a
 
 ## Try an order
 
-1. Open Punjab Dhaba and add Butter Chicken (₹14.99).
-2. Apply WELCOME50. With ₹2.99 delivery, ₹0.99 packaging, ₹0.75 simulated tax and a ₹5 discount, the total is **₹14.72** before a tip.
+1. Open Punjab Dhaba and add Butter Chicken (₹329).
+2. Apply WELCOME50. With free delivery, ₹12 packaging, ₹16.45 simulated tax and a ₹100 discount, the total is **₹257.45** before a tip.
 3. Register a customer account or log in. Return to the cart, choose cash on delivery or a simulated payment, then place the order.
 4. Check the ordered items and amount in Orders. Cancel before dispatch or follow the simulation on the tracking page.
 
-The server recalculates prices from its own menu and rejects a changed quote. Both the browser and server calculate charges in paise. Delivery is free above ₹20. WELCOME50 saves 50% up to ₹5, QUICKEATS saves up to ₹3 and FREEDEL removes the delivery fee.
+The server recalculates prices from its own menu and rejects a changed quote. Both the browser and server calculate charges in paise. Delivery costs ₹29 below a ₹299 item subtotal and is free from ₹299. Packaging is ₹12 and simulated tax is 5% of the item subtotal. WELCOME50 saves 50% up to ₹100, QUICKEATS saves up to ₹50 and FREEDEL removes the delivery fee.
 
 ## Local setup
 
@@ -27,7 +27,7 @@ cd QuickEats-Ordering-System
 mvn spring-boot:run
 ```
 
-[Check the API](http://localhost:8080/api/health). An empty database is populated with four restaurants and sixteen dishes.
+[Check the API](http://localhost:8080/api/health). An empty database is populated with 12 restaurants and 96 dishes from [the shared menu](QuickEats-Frontend/src/preview.json). The prices are illustrative Indian delivery prices, from ₹29 to ₹479. Editing this file requires rebuilding both apps. Existing restaurant records are preserved.
 
 ### Frontend
 
