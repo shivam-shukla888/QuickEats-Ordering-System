@@ -48,7 +48,7 @@ public class RefreshTokenService {
     public RefreshToken verifyExpiration(RefreshToken token) {
         if (token.getExpiryDate().compareTo(Instant.now()) < 0) {
             refreshTokenRepository.delete(token);
-            throw new RuntimeException("Refresh token was expired. Please make a new login request.");
+            throw new org.springframework.security.authentication.BadCredentialsException("Session expired. Please sign in again.");
         }
         return token;
     }

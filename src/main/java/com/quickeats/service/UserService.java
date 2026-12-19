@@ -22,7 +22,8 @@ public class UserService {
     private PasswordEncoder passwordEncoder;
 
     public User createUser(User user) {
-        if (userRepository.existsByEmail(user.getEmail())) {
+        user.setEmail(user.getEmail().trim().toLowerCase(java.util.Locale.ROOT));
+        if (userRepository.existsByEmailIgnoreCase(user.getEmail())) {
             throw new IllegalArgumentException("Email already exists: " + user.getEmail());
         }
         user.setPassword(passwordEncoder.encode(user.getPassword()));
@@ -43,7 +44,7 @@ public class UserService {
     }
 
     public Optional<User> getUserByEmail(String email) {
-        return userRepository.findByEmail(email);
+        return userRepository.findByEmailIgnoreCase(email.trim());
     }
 
     public User updateUser(Long id, User userDetails) {
