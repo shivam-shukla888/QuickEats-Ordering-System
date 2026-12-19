@@ -29,8 +29,15 @@ with sync_playwright() as driver:
             p.get_by_text('Add', exact=True).first.click()
             p.locator('.step button').last.click()
             p.locator('.step button').first.click()
+            # Simulate a returning customer with the previous menu price.
+            p.evaluate('''() => {
+                const cart = JSON.parse(localStorage.getItem("quickeats_cart"));
+                cart[0].price = 14.99;
+                localStorage.setItem("quickeats_cart", JSON.stringify(cart));
+            }''')
             p.reload()
             p.get_by_label('Open cart', exact=True).click()
+            p.get_by_text('Prices changed. Update cart to ₹357.45').click()
             p.get_by_placeholder('Try WELCOME50 or QUICKEATS').fill('WELCOME50')
             p.get_by_text('Apply', exact=True).click()
             p.get_by_text('Sign in to checkout • ₹257.45').click()

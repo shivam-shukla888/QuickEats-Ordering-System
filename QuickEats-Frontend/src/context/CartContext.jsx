@@ -35,6 +35,7 @@ export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const [pricing, setPricing] = useState('loading');
+  const [quote, setQuote] = useState(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!isCartOpen || !cartRestaurant) return;
@@ -46,9 +47,18 @@ export const CartProvider = ({ children }) => {
     ]).then(([health, menu]) => {
       if (!current) return;
       if (health.data.checkout !== 'inr-v2') throw new Error('Service not ready');
-      const valid = cartItems.every(item => menu.data.some(m =>
-        m.id === item.menuId && m.itemName === item.itemName && m.price === item.price));
-      setPricing(valid ? 'full' : 'changed');
+      const latest = cartItems.map(item => {
+        const match = menu.data.find(m => m.id === item.menuId && m.itemName === item.itemName);
+        return match && { ...item, price: match.price };
+      });
+      if (latest.some(item => !item)) {
+        setPricing('changed');
+      } else if (latest.some((item,i) => item.price !== cartItems[i].price)) {
+        setQuote(latest);
+        setPricing('reprice');
+      } else {
+        setPricing('full');
+      }
     }).catch(() => {
       if (current) setPricing('offline');
     });
@@ -162,6 +172,8 @@ export const CartProvider = ({ children }) => {
         setDeliveryTip,
         deliveryInstructions,
         toggleDeliveryInstruction,
+        revisedTotal: pricing === 'reprice' ? calculateOrder(quote, appliedCoupon?.code, deliveryTip).grandTotal : null,
+        acceptQuote: () => setCartItems(quote),
         pricing, retryPricing: () => setAttempt(n=>n+1),
         deliveryLocation,
         setDeliveryLocation

@@ -16,7 +16,7 @@ const CartDrawer = () => {
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
-    retryPricing,
+    retryPricing, revisedTotal, acceptQuote,
     clearCart,
     calculateBill,
     appliedCoupon,
@@ -164,6 +164,7 @@ const CartDrawer = () => {
         <div className="bagfoot">
           {error && <p role="alert">{error}</p>}
           {pricing==='offline' && <button onClick={retryPricing}>Couldn’t verify prices. Retry</button>}
+          {pricing==='reprice' && <button onClick={acceptQuote}>Prices changed. Update cart to ₹{revisedTotal.toFixed(2)}</button>}
           {pricing==='changed' && <button onClick={clearCart}>Menu changed. Clear outdated cart</button>}
           <button className="action" disabled={submitting || pricing!=='full'} onClick={handleProceedToPayment}>
             {submitting?'Placing order…':pricing==='loading'?'Checking prices…':!isAuthenticated?'Sign in to checkout':'Select Payment Method'} • ₹{bill.grandTotal.toFixed(2)}
