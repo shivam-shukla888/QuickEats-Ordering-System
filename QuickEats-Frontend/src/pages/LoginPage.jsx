@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { ensureReady } from '../api/readiness';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import { loginUser, registerUser } from '../api/authApi';
@@ -13,6 +14,12 @@ export default function LoginPage({ register = false }) {
   const [visible, show] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    ensureReady().catch(() => {});
+    return () => { mounted.current = false; };
+  }, []);
   const mode = register ? 'register' : 'login';
   const cart = new URLSearchParams(search).get('redirect') === 'cart';
 
@@ -26,7 +33,11 @@ export default function LoginPage({ register = false }) {
     setBusy(true);
     setError('');
     try {
-      login(await (register ? registerUser : loginUser)(data));
+      await ensureReady();
+      if (!mounted.current) return;
+      const session = await (register ? registerUser : loginUser)(data);
+      if (!mounted.current) return;
+      login(session);
       navigate(state?.from?.pathname || '/', { replace: true });
       if (cart) setIsCartOpen(true);
     } catch (err) {
@@ -49,6 +60,7 @@ export default function LoginPage({ register = false }) {
           placeholder={register?'At least 6 characters':''} autoComplete={register?'new-password':'current-password'} required />
       </label>
       <button className="reveal" type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>show(!visible)}>{visible?<EyeOff/>:<Eye/>}</button>
+      {busy && <p role="status">The demo server can take a few minutes to start. Keep this page open.</p>}
       {error && <p role="alert">{error}</p>}
       <button className="action" disabled={busy}>{busy ? 'Connecting to QuickEats…' : register ? 'Create Account' : 'Sign In'}</button>
       <p>{register?'Already registered? ':'New to QuickEats? '}<Link state={state} to={(register?'/login':'/register')+search}>{register?'Sign in':'Create an account'}</Link></p>

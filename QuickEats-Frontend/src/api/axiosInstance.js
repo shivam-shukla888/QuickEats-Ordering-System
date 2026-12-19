@@ -1,3 +1,4 @@
+import { ensureReady } from './readiness';
 import axios from 'axios';
 import { API_BASE_URL, REST_URL } from '../config/apiConfig';
 
@@ -24,7 +25,7 @@ export function refreshSession() {
   const refreshToken = localStorage.getItem(refreshKey);
   if (!refreshToken) return Promise.resolve();
   if (pending?.key === refreshToken) return pending.promise;
-  const promise = api.post('/api/auth/refresh', { refreshToken }).then(({ data }) => {
+  const promise = ensureReady().then(() => api.post('/api/auth/refresh', { refreshToken })).then(({ data }) => {
     // A slow response must never restore a logged-out account.
     if (refreshToken === localStorage.getItem(refreshKey)) saveSession(data);
   }).catch(error => {
