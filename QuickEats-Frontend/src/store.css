@@ -33,7 +33,7 @@ button:disabled{cursor:wait;opacity:.65}
 .filters button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
 .kitchens,.dishes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .cover{position:relative;aspect-ratio:1.53;border-radius:21px;overflow:hidden;background:#fff0dc;margin-bottom:14px}
-.photo{display:block;width:100%;height:100%;background:url(/dishes.webp) no-repeat;background-size:406% 406%;transition:transform .25s}
+.photo{display:block;width:100%;height:100%;background-repeat:no-repeat;background-size:406% 406%;transition:transform .25s}
 .cover .photo{height:auto;aspect-ratio:1;position:absolute;top:50%;transform:translateY(-50%)}
 .kitchen:hover .photo{transform:translateY(-50%) scale(1.055)}
 .eta,.rating{font-size:12px;font-weight:bold;border-radius:9px;gap:4px;padding:5px 8px}
