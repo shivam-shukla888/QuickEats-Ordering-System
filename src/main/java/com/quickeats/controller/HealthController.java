@@ -20,6 +20,7 @@ public class HealthController {
         String dbStatus = (datasourceUrl != null && datasourceUrl.contains("h2:mem")) ? "fallback-h2" : "connected";
         return ResponseEntity.ok(Map.of(
                 "status", "UP",
+                "checkout", "paise-v1",
                 "db", dbStatus
         ));
     }

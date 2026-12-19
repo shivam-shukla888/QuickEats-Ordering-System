@@ -42,32 +42,4 @@ public class PaymentController {
     public ResponseEntity<PaymentResponseDTO> getPaymentByOrderId(@PathVariable Long orderId) {
         return ResponseEntity.ok(paymentService.getPaymentByOrderId(orderId));
     }
-
-    @PostMapping("/webhook")
-    public ResponseEntity<Map<String, String>> razorpayWebhook(@RequestBody Map<String, Object> payload) {
-        // Razorpay webhook event processing
-        try {
-            String event = (String) payload.get("event");
-            if ("payment.captured".equals(event) || "order.paid".equals(event)) {
-                Map<String, Object> payloadData = (Map<String, Object>) payload.get("payload");
-                if (payloadData != null) {
-                    Map<String, Object> paymentObj = (Map<String, Object>) payloadData.get("payment");
-                    if (paymentObj != null) {
-                        Map<String, Object> entity = (Map<String, Object>) paymentObj.get("entity");
-                        if (entity != null) {
-                            String rzpOrderId = (String) entity.get("order_id");
-                            String rzpPaymentId = (String) entity.get("id");
-                            PaymentVerifyDTO verifyDTO = new PaymentVerifyDTO();
-                            verifyDTO.setRazorpayOrderId(rzpOrderId);
-                            verifyDTO.setRazorpayPaymentId(rzpPaymentId);
-                            paymentService.verifyAndProcessPayment(verifyDTO);
-                        }
-                    }
-                }
-            }
-            return ResponseEntity.ok(Map.of("status", "webhook_processed"));
-        } catch (Exception e) {
-            return ResponseEntity.ok(Map.of("status", "processed_with_notice", "message", e.getMessage()));
-        }
-    }
 }

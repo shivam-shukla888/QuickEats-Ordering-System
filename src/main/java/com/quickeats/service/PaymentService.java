@@ -34,14 +34,21 @@ public class PaymentService {
     @Value("${razorpay.key.id:rzp_test_placeholderKeyId}")
     private String razorpayKeyId;
 
-    @Value("${razorpay.key.secret:placeholderKeySecret}")
-    private String razorpayKeySecret;
+    private void requireCustomer(Order order) {
+        var principal = org.springframework.security.core.context.SecurityContextHolder
+                .getContext().getAuthentication();
+        if (principal == null || !principal.isAuthenticated()
+                || !order.getUser().getEmail().equalsIgnoreCase(principal.getName())) {
+            throw new org.springframework.security.access.AccessDeniedException("Order not available");
+        }
+    }
 
     @Transactional
     public PaymentResponseDTO createPaymentOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
 
+        requireCustomer(order);
         Optional<Payment> existingOpt = paymentRepository.findByOrderId(orderId);
         if (existingOpt.isPresent()) {
             Payment existing = existingOpt.get();
@@ -67,19 +74,20 @@ public class PaymentService {
 
     @Transactional
     public PaymentResponseDTO verifyAndProcessPayment(PaymentVerifyDTO verifyDTO) {
-        Payment payment = null;
-        if (verifyDTO.getRazorpayOrderId() != null) {
-            payment = paymentRepository.findByRazorpayOrderId(verifyDTO.getRazorpayOrderId()).orElse(null);
+        Payment payment = paymentRepository.findByRazorpayOrderId(verifyDTO.getRazorpayOrderId())
+                .orElseThrow(() -> new ResourceNotFoundException("Demo payment not found"));
+        requireCustomer(payment.getOrder());
+        if (!payment.getOrder().getId().equals(verifyDTO.getOrderId())
+                || !verifyDTO.getRazorpayPaymentId().startsWith("demo_")) {
+            throw new IllegalArgumentException("Only matching demo payment references are accepted");
         }
-        if (payment == null && verifyDTO.getOrderId() != null) {
-            payment = paymentRepository.findByOrderId(verifyDTO.getOrderId()).orElse(null);
+        if ("SUCCESS".equals(payment.getStatus())) {
+            return PaymentResponseDTO.fromEntity(payment, razorpayKeyId);
         }
-        if (payment == null) {
-            throw new ResourceNotFoundException("Payment record not found for the given order details");
+        if (!"PENDING".equals(payment.getStatus()) || !"PENDING".equals(payment.getOrder().getStatus())) {
+            throw new IllegalArgumentException("This order is no longer awaiting payment");
         }
-
-        payment.setRazorpayPaymentId(verifyDTO.getRazorpayPaymentId() != null ? verifyDTO.getRazorpayPaymentId() : "pay_" + UUID.randomUUID().toString().substring(0, 10));
-        payment.setRazorpaySignature(verifyDTO.getRazorpaySignature() != null ? verifyDTO.getRazorpaySignature() : "sig_" + UUID.randomUUID().toString().substring(0, 10));
+        payment.setRazorpayPaymentId(verifyDTO.getRazorpayPaymentId());
         payment.setStatus("SUCCESS");
 
         Payment savedPayment = paymentRepository.save(payment);
@@ -97,6 +105,10 @@ public class PaymentService {
         Payment payment = paymentRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment record not found for order id: " + orderId));
 
+        requireCustomer(payment.getOrder());
+        if (!"PENDING".equals(payment.getStatus()) || !"PENDING".equals(payment.getOrder().getStatus())) {
+            throw new IllegalArgumentException("This order is no longer awaiting payment");
+        }
         payment.setStatus("FAILED");
         Payment saved = paymentRepository.save(payment);
 
@@ -111,6 +123,7 @@ public class PaymentService {
     public PaymentResponseDTO getPaymentByOrderId(Long orderId) {
         Payment payment = paymentRepository.findByOrderId(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Payment not found for order id: " + orderId));
+        requireCustomer(payment.getOrder());
         return PaymentResponseDTO.fromEntity(payment, razorpayKeyId);
     }
 }

@@ -64,13 +64,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Support all common origins
-        configuration.setAllowedOriginPatterns(Arrays.asList(
-                "http://localhost:*",
-                "https://*.vercel.app",
-                "https://quickeats-sandy.vercel.app",
-                "https://*.onrender.com"
-        ));
+        configuration.setAllowedOrigins(WebConfig.origins(allowedOrigins));
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
@@ -104,7 +98,6 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.DELETE, "/api/restaurants/**").hasAnyRole("ADMIN", "RESTAURANT_OWNER", "RESTAURANT", "OWNER")
                 // Protected cart, payment, review & order endpoints (Authenticated users)
                 .requestMatchers("/api/cart/**").authenticated()
-                .requestMatchers("/api/payments/webhook").permitAll()
                 .requestMatchers("/api/payments/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/restaurants/*/reviews", "/api/restaurants/*/rating").permitAll()
                 .requestMatchers("/api/reviews/**").authenticated()

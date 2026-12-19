@@ -31,12 +31,12 @@ public class OrderController {
     public ResponseEntity<OrderResponseDTO> placeOrder(@Valid @RequestBody CreateOrderDTO createOrderDTO) {
         org.springframework.security.core.Authentication auth =
                 org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.isAuthenticated() && !"anonymousUser".equals(auth.getPrincipal())) {
-            userService.getUserByEmail(auth.getName()).ifPresent(u -> createOrderDTO.setUserId(u.getId()));
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new org.springframework.security.access.AccessDeniedException("Sign in to place an order");
         }
-        if (createOrderDTO.getUserId() == null) {
-            throw new org.springframework.security.access.AccessDeniedException("Access denied: User must be authenticated to place an order");
-        }
+        var customer = userService.getUserByEmail(auth.getName())
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Customer not found"));
+        createOrderDTO.setUserId(customer.getId());
         OrderResponseDTO orderResponse = orderService.placeOrder(createOrderDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(orderResponse);
     }
