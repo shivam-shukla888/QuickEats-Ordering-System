@@ -7,13 +7,14 @@ import { ShoppingBag, Utensils, LogOut, ShieldAlert, MapPin, ChevronDown } from 
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
-  const { cartItems, setIsCartOpen, deliveryLocation } = useCart();
+  const { cartItems, clearCart, setIsCartOpen, deliveryLocation } = useCart();
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const navigate = useNavigate();
 
   const cartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
   const handleLogout = () => {
+    clearCart();
     logout();
     navigate('/login');
   };

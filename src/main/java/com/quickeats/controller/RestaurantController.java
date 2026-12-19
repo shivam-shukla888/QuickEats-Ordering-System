@@ -41,11 +41,16 @@ public class RestaurantController {
             @RequestParam(required = false, defaultValue = "id") String sort,
             @RequestParam(required = false, defaultValue = "asc") String direction) {
 
-        Sort.Direction sortDirection = "desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
-        Pageable pageable = (page == null && size == null)
-                ? org.springframework.data.domain.PageRequest.of(0, Integer.MAX_VALUE, Sort.by(sortDirection, sort))
-                : org.springframework.data.domain.PageRequest.of(page != null ? page : 0, size != null ? size : 10, Sort.by(sortDirection, sort));
-
+        // Older clients send sort=id,asc while newer ones send direction separately.
+        String[] fields = sort.split(",", 2);
+        if (!List.of("id", "name", "address", "cuisineType").contains(fields[0])) {
+            throw new IllegalArgumentException("Unknown restaurant sort field");
+        }
+        Sort.Direction order = Sort.Direction.fromString(fields.length == 2 ? fields[1] : direction);
+        Pageable pageable = org.springframework.data.domain.PageRequest.of(
+                page == null ? 0 : page,
+                size == null ? (page == null ? Integer.MAX_VALUE : 10) : size,
+                Sort.by(order, fields[0]));
         return ResponseEntity.ok(restaurantService.getAllRestaurants(pageable));
     }
 

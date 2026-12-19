@@ -41,13 +41,7 @@ const HomePage = () => {
   const [totalElements, setTotalElements] = useState(0);
   const pageSize = 8;
 
-  const { addToCart, deliveryLocation } = useCart();
-
-  // Re-fetch restaurants when delivery location changes
-  useEffect(() => {
-    setPage(0);
-    fetchRestaurantsList();
-  }, [deliveryLocation]);
+  const { addToCart } = useCart();
 
   // Debounce search query input by 500ms
   useEffect(() => {
@@ -60,69 +54,41 @@ const HomePage = () => {
 
   // Load initial cuisines list
   useEffect(() => {
-    fetchCuisinesList();
+    getCuisines().then(data => setCuisines(Array.isArray(data) ? data : data.content || []))
+      .catch(() => setCuisines([]));
   }, []);
 
-  // Fetch data whenever page, cuisine, or debounced search query changes
+  const [retry, setRetry] = useState(0);
+
   useEffect(() => {
-    if (debouncedQuery.trim()) {
-      setIsAiSearch(true);
-      fetchAiSearchResults();
-    } else {
-      setIsAiSearch(false);
-      fetchRestaurantsList();
-    }
-  }, [page, selectedCuisine, debouncedQuery]);
-
-  const fetchCuisinesList = async () => {
-    try {
-      const data = await getCuisines();
-      const list = Array.isArray(data) ? data : (data?.content || []);
-      setCuisines(list);
-    } catch (err) {
-      console.error('Failed to load cuisines:', err);
-      setCuisines([]);
-    }
-  };
-
-  const fetchRestaurantsList = async () => {
+    let active = true;
+    const term = debouncedQuery.trim();
+    setIsAiSearch(Boolean(term));
     setLoading(true);
     setError('');
-    try {
-      let pageData;
-      if (selectedCuisine) {
-        pageData = await getRestaurantsByCuisine(selectedCuisine, page, pageSize);
-      } else {
-        pageData = await getRestaurants(page, pageSize);
+    async function load() {
+      try {
+        const result = term
+          ? await searchMenuItemsAi(term, page, pageSize)
+          : selectedCuisine
+            ? await getRestaurantsByCuisine(selectedCuisine, page, pageSize)
+            : await getRestaurants(page, pageSize);
+        if (!active) return;
+        const items = Array.isArray(result) ? result : result.content;
+        if (!Array.isArray(items)) throw new Error('Unexpected catalogue response');
+        if (term) setDishResults(items);
+        else setRestaurants(items);
+        setTotalPages(result.totalPages ?? 1);
+        setTotalElements(result.totalElements ?? items.length);
+      } catch {
+        if (active) setError(term ? 'Search is unavailable. Try again or clear your search.' : 'Could not load restaurants. Please try again.');
+      } finally {
+        if (active) setLoading(false);
       }
-      const list = Array.isArray(pageData) ? pageData : (pageData?.content || []);
-      setRestaurants(list);
-      setTotalPages(pageData?.totalPages || 0);
-      setTotalElements(pageData?.totalElements || list.length);
-    } catch (err) {
-      setError('Unable to connect to QuickEats servers right now. Please verify your connection or try again.');
-      setRestaurants([]);
-    } finally {
-      setLoading(false);
     }
-  };
-
-  const fetchAiSearchResults = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const pageData = await searchMenuItemsAi(debouncedQuery.trim(), page, pageSize);
-      const list = Array.isArray(pageData) ? pageData : (pageData?.content || []);
-      setDishResults(list);
-      setTotalPages(pageData?.totalPages || 0);
-      setTotalElements(pageData?.totalElements || list.length);
-    } catch (err) {
-      setError('QuickEats AI assistant is currently updating. Please rephrase your search query.');
-      setDishResults([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    load();
+    return () => { active = false; };
+  }, [page, selectedCuisine, debouncedQuery, retry]);
 
   const handleClearSearch = () => {
     setSearchQuery('');
@@ -271,7 +237,7 @@ const HomePage = () => {
           <div className="p-8 bg-red-50 border border-red-200 rounded-3xl text-center text-red-700 space-y-2">
             <p className="font-bold">{error}</p>
             <button
-              onClick={isAiSearch ? fetchAiSearchResults : fetchRestaurantsList}
+              onClick={() => setRetry(n => n + 1)}
               className="px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700"
             >
               Retry

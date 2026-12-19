@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { loginUser, registerUser } from '../api/authApi';
+import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { Utensils, Mail, Lock, ArrowRight, AlertCircle, Eye, EyeOff, Sparkles, Zap, Coffee } from 'lucide-react';
 
@@ -17,6 +18,7 @@ const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { setIsCartOpen } = useCart();
 
   const from = location.state?.from?.pathname || '/';
 
@@ -62,6 +64,7 @@ const LoginPage = () => {
     try {
       const authData = await loginUser({ email, password });
       login(authData);
+      if (new URLSearchParams(location.search).get('redirect') === 'cart') setIsCartOpen(true);
       navigate(from, { replace: true });
     } catch (err) {
       if (err.customMessage) {
@@ -99,6 +102,7 @@ const LoginPage = () => {
         });
       }
       login(authData);
+      if (new URLSearchParams(location.search).get('redirect') === 'cart') setIsCartOpen(true);
       navigate(from, { replace: true });
     } catch (err) {
       if (err.customMessage) {

@@ -21,8 +21,6 @@ axiosInstance.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
-    const fullUrl = (config.baseURL || '') + (config.url || '');
-    console.log(`[Axios Outgoing Request] ${config.method?.toUpperCase()} ${fullUrl}`);
     return config;
   },
   (error) => Promise.reject(error)
@@ -49,7 +47,7 @@ axiosInstance.interceptors.response.use(
 
     // Retry once on cold-start timeout or network connectivity glitch (e.g. Render free tier waking up)
     if (
-      originalRequest &&
+      originalRequest?.method === 'get' &&
       !originalRequest._retryColdStart &&
       (error.code === 'ECONNABORTED' || error.message?.includes('timeout') || !error.response || error.response?.status === 503)
     ) {
@@ -70,7 +68,8 @@ axiosInstance.interceptors.response.use(
       error.customMessage = error.message || 'An unexpected error occurred.';
     }
 
-    if (error.response && error.response.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry &&
+        !originalRequest.url.startsWith('/api/auth/') && localStorage.getItem('quickeats_refresh_token')) {
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
@@ -93,13 +92,14 @@ axiosInstance.interceptors.response.use(
           const newAccessToken = res.data.accessToken || res.data.token;
           const newRefreshToken = res.data.refreshToken;
 
+          if (!newAccessToken) throw new Error('Session refresh returned no token');
           if (newAccessToken) {
             setInMemoryToken(newAccessToken);
             localStorage.setItem('quickeats_token', newAccessToken);
             if (newRefreshToken) {
               localStorage.setItem('quickeats_refresh_token', newRefreshToken);
             }
-            axiosInstance.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
+
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
             processQueue(null, newAccessToken);

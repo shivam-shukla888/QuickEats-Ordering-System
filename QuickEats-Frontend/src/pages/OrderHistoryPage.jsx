@@ -21,7 +21,7 @@ const OrderHistoryPage = () => {
     setError('');
     try {
       const data = await getMyOrders(0, 20);
-      setOrders(data.content || []);
+      setOrders(Array.isArray(data) ? data : data.content || []);
     } catch (err) {
       setError('Failed to load your order history.');
     } finally {
@@ -124,7 +124,7 @@ const OrderHistoryPage = () => {
       ) : (
         <div className="space-y-4">
           {orders.map((order) => {
-            const isEligibleForCancel = order.status === 'PENDING' || order.status === 'PREPARING';
+            const isEligibleForCancel = ['PENDING','CONFIRMED','PREPARING'].includes(order.status);
 
             return (
               <div
@@ -148,10 +148,10 @@ const OrderHistoryPage = () => {
                 </div>
 
                 {/* Order Items Snapshot */}
-                {order.orderItems && (
+                {order.items?.length > 0 && (
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 text-xs space-y-1 font-medium text-slate-700">
                     <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-2">Items Ordered:</p>
-                    <p className="leading-relaxed whitespace-pre-wrap">{order.orderItems}</p>
+                    <p className="leading-relaxed whitespace-pre-wrap">{order.items.map(item => item.quantity + ' × ' + item.itemName).join(', ')}</p>
                   </div>
                 )}
 

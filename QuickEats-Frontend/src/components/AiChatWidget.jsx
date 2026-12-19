@@ -141,7 +141,7 @@ const AiChatWidget = () => {
                         <div key={dish.id} className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-2 text-left">
                           <div className="min-w-0">
                             <p className="font-bold text-slate-900 truncate">{dish.itemName}</p>
-                            <p className="text-[10px] text-slate-400">{dish.restaurantName} • ${dish.price?.toFixed(2)}</p>
+                            <p className="text-[10px] text-slate-400">{dish.restaurantName} • ₹{dish.price?.toFixed(2)}</p>
                           </div>
                           <button
                             onClick={() => addToCart({

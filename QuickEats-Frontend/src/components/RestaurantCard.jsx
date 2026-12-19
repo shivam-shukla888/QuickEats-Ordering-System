@@ -27,7 +27,7 @@ const RestaurantCard = ({ restaurant }) => {
           </span>
           <span className="bg-slate-900/80 backdrop-blur-md text-amber-300 font-bold text-xs px-2 py-1 rounded-full flex items-center gap-1">
             <Star className="w-3 h-3 fill-amber-300" />
-            4.8
+            {restaurant.totalReviews ? restaurant.averageRating : 'New'}
           </span>
         </div>
 

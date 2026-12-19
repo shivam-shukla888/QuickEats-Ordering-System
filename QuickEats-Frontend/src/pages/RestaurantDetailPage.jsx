@@ -3,7 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import { getRestaurantById } from '../api/restaurantApi';
 import { getMenuByRestaurant } from '../api/menuApi';
 import { useCart } from '../context/CartContext';
-import { getAiSurgeDetails } from '../utils/aiPricingEngine';
+import { useAuth } from '../context/AuthContext';
+import { getMyOrders } from '../api/orderApi';
 import LoadingSpinner from '../components/LoadingSpinner';
 import { MapPin, Utensils, Star, Plus, Minus, ArrowLeft, Sparkles, TrendingUp } from 'lucide-react';
 
@@ -29,7 +30,7 @@ const RestaurantDetailPage = () => {
         getMenuByRestaurant(id)
       ]);
       setRestaurant(restaurantData);
-      setMenuItems(menuData || []);
+      setMenuItems(Array.isArray(menuData) ? menuData : menuData?.content ?? []);
     } catch (err) {
       setError('Failed to load restaurant menu. Please try again.');
     } finally {
@@ -42,7 +43,7 @@ const RestaurantDetailPage = () => {
     return item ? item.quantity : 0;
   };
 
-  if (loading) return <LoadingSpinner message="Loading menu items with AI real-time dynamic pricing..." />;
+  if (loading) return <LoadingSpinner message="Loading menu…" />;
   if (error) {
     return (
       <div className="max-w-md mx-auto my-12 p-8 bg-red-50 border border-red-200 rounded-3xl text-center text-red-700">
@@ -53,9 +54,6 @@ const RestaurantDetailPage = () => {
       </div>
     );
   }
-
-  // Get general surge info for banner
-  const sampleSurge = getAiSurgeDetails(100);
 
   return (
     <div className="space-y-8 pb-16">
@@ -89,23 +87,12 @@ const RestaurantDetailPage = () => {
               <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-amber-300" />
             </div>
             <div>
-              <p className="text-base sm:text-lg font-black text-white">4.8 / 5.0</p>
+              <p className="text-base sm:text-lg font-black text-white">{restaurant.totalReviews ? restaurant.averageRating + ' / 5' : 'New'}</p>
               <p className="text-[10px] text-slate-300 font-medium">Customer Rating</p>
             </div>
           </div>
         </div>
       )}
-
-      {/* AI Dynamic Market Surge Pricing Banner */}
-      <div className="p-3.5 sm:p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-xs">
-        <div className="flex items-center gap-2 text-xs font-bold text-amber-900">
-          <Sparkles className="w-4 h-4 text-orange-600 animate-pulse shrink-0" />
-          <span>Real-Time AI Market Pricing Engine: <span className="font-extrabold text-orange-700">{sampleSurge.label}</span></span>
-        </div>
-        <span className="bg-orange-600 text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase flex items-center gap-1 shrink-0">
-          <TrendingUp className="w-3 h-3" /> Live Market Rates
-        </span>
-      </div>
 
       {/* Menu List Section */}
       <div className="space-y-6">
@@ -123,7 +110,7 @@ const RestaurantDetailPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {menuItems.map((menu) => {
               const qty = getItemCartQuantity(menu.id);
-              const surge = getAiSurgeDetails(menu.price);
+
 
               return (
                 <div
@@ -133,9 +120,6 @@ const RestaurantDetailPage = () => {
                   <div className="space-y-1.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">{menu.itemName}</h3>
-                      <span className={`text-[9px] font-black px-2 py-0.5 rounded-md border ${surge.badgeColor}`}>
-                        {surge.surgePercent > 0 ? `+${surge.surgePercent}% Surge` : `${surge.surgePercent}% Deal`}
-                      </span>
                     </div>
 
                     {menu.description && (
@@ -143,10 +127,7 @@ const RestaurantDetailPage = () => {
                     )}
 
                     <div className="flex items-baseline gap-2 mt-2">
-                      <span className="text-base font-black text-orange-600">₹{surge.dynamicPrice.toFixed(2)}</span>
-                      {surge.basePrice !== surge.dynamicPrice && (
-                        <span className="text-xs text-slate-400 line-through font-medium">₹{surge.basePrice.toFixed(2)}</span>
-                      )}
+                      <span className="text-base font-black text-orange-600">₹{menu.price.toFixed(2)}</span>
                     </div>
                   </div>
 
@@ -157,7 +138,7 @@ const RestaurantDetailPage = () => {
                         onClick={() => addToCart({
                           menuId: menu.id,
                           itemName: menu.itemName,
-                          price: surge.dynamicPrice
+                          price: menu.price
                         }, { id: restaurant.id, name: restaurant.name })}
                         className="px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs rounded-xl shadow-md shadow-orange-600/20 transition-all flex items-center gap-1.5 active:scale-95"
                       >
@@ -197,6 +178,7 @@ const RestaurantDetailPage = () => {
 };
 
 const ReviewsSection = ({ restaurantId }) => {
+  const { isAuthenticated, initializing } = useAuth();
   const [reviews, setReviews] = useState([]);
   const [ratingSummary, setRatingSummary] = useState({ averageRating: 4.5, totalReviews: 0 });
   const [eligibleOrders, setEligibleOrders] = useState([]);
@@ -209,12 +191,12 @@ const ReviewsSection = ({ restaurantId }) => {
 
   useEffect(() => {
     fetchReviewsData();
-  }, [restaurantId]);
+  }, [restaurantId, isAuthenticated, initializing]);
 
   const fetchReviewsData = async () => {
     try {
       const { getRestaurantReviewsApi, getRestaurantRatingApi } = await import('../api/reviewApi');
-      const { getMyOrders } = await import('../api/orderApi');
+
 
       const [reviewsData, ratingData] = await Promise.all([
         getRestaurantReviewsApi(restaurantId).catch(() => []),
@@ -226,6 +208,7 @@ const ReviewsSection = ({ restaurantId }) => {
 
       // Check for user's delivered orders for this restaurant
       try {
+        if (initializing || !isAuthenticated) return;
         const myOrders = await getMyOrders();
         const ordersList = Array.isArray(myOrders) ? myOrders : (myOrders.content || []);
         const delivered = ordersList.filter(o =>
