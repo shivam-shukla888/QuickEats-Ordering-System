@@ -69,6 +69,7 @@ const OrderTrackingPage = () => {
   const fetchOrderDetails = async () => {
     try {
       const data = await getOrderById(id);
+      setError('');
       setOrder(data);
       setLastUpdated(new Date());
     } catch (err) {
@@ -85,6 +86,8 @@ const OrderTrackingPage = () => {
 
   // WebSocket Subscription with Polling Fallback
   useEffect(() => {
+    if (['CANCELLED','DELIVERED','PAYMENT_FAILED'].includes(order?.status)) return;
+    let active = true;
     let client = null;
 
     const setupWebSocket = () => {
@@ -142,7 +145,7 @@ const OrderTrackingPage = () => {
     };
 
     const startPollingFallback = () => {
-      if (!pollingIntervalRef.current) {
+      if (active && !pollingIntervalRef.current) {
         pollingIntervalRef.current = setInterval(() => {
           if (order?.status !== 'DELIVERED') {
             fetchOrderDetails();
@@ -151,14 +154,17 @@ const OrderTrackingPage = () => {
       }
     };
 
+    startPollingFallback();
     setupWebSocket();
 
     return () => {
+      active = false;
       if (stompClientRef.current) {
         stompClientRef.current.deactivate();
       }
       if (pollingIntervalRef.current) {
         clearInterval(pollingIntervalRef.current);
+        pollingIntervalRef.current = null;
       }
     };
   }, [id, order?.status]);
@@ -181,6 +187,12 @@ const OrderTrackingPage = () => {
     );
   }
 
+  if (['CANCELLED', 'PAYMENT_FAILED'].includes(order?.status)) {
+    return <section className="mx-auto max-w-md p-6 rounded-xl bg-white">
+      <h1 className="font-bold">{order.status === 'CANCELLED' ? 'Order cancelled' : 'Payment failed'}</h1>
+      <Link className="underline" to="/orders/history">View your orders</Link>
+    </section>;
+  }
   const currentStep = getCurrentStepIndex();
 
   return (
@@ -203,7 +215,7 @@ const OrderTrackingPage = () => {
             : 'bg-amber-50 text-amber-700 border-amber-200'
         }`}>
           {wsConnected ? <Wifi className="w-3.5 h-3.5 text-emerald-600 animate-pulse" /> : <WifiOff className="w-3.5 h-3.5 text-amber-600" />}
-          <span>{wsConnected ? 'STOMP Live GPS Active' : 'Polling Fallback'}</span>
+          <span>{order?.status === 'DELIVERED' ? 'Delivered' : wsConnected ? 'Live updates' : 'Checking status'}</span>
         </div>
       </div>
 

@@ -1,5 +1,6 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import React, { lazy, Suspense } from 'react';
+import LoadingSpinner from './components/LoadingSpinner';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { useFcmNotification } from './hooks/useFcmNotification';
@@ -12,12 +13,12 @@ import MobileCartBanner from './components/MobileCartBanner';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import HomePage from './pages/HomePage';
-import RestaurantDetailPage from './pages/RestaurantDetailPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import OrderTrackingPage from './pages/OrderTrackingPage';
-import OrderHistoryPage from './pages/OrderHistoryPage';
-import AdminPage from './pages/AdminPage';
+const RestaurantDetailPage = lazy(() => import('./pages/RestaurantDetailPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage'));
+const OrderHistoryPage = lazy(() => import('./pages/OrderHistoryPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 import { Bell, X } from 'lucide-react';
 
 const AppContent = () => {
@@ -51,6 +52,7 @@ const AppContent = () => {
       <MobileBottomNav />
       
       <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-8 pb-24 md:pb-8">
+        <Suspense fallback={<LoadingSpinner />} >
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/restaurant/:id" element={<RestaurantDetailPage />} />
@@ -82,7 +84,9 @@ const AppContent = () => {
               </ProtectedRoute>
             }
           />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       </main>
 
       <Footer />

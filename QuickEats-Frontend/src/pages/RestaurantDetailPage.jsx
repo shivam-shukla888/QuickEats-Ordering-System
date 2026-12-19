@@ -6,7 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { getMyOrders } from '../api/orderApi';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { MapPin, Utensils, Star, Plus, Minus, ArrowLeft, Sparkles, TrendingUp } from 'lucide-react';
+import { MapPin, Utensils, Star, Plus, Minus, ArrowLeft } from 'lucide-react';
 
 const RestaurantDetailPage = () => {
   const { id } = useParams();

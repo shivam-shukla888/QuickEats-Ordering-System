@@ -1,6 +1,4 @@
 import { useEffect, useState } from 'react';
-import { initializeApp } from 'firebase/app';
-import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 import { firebaseConfig, VAPID_KEY } from '../config/firebase';
 import axiosInstance from '../api/axiosInstance';
 import { useAuth } from '../context/AuthContext';
@@ -11,7 +9,7 @@ export const useFcmNotification = () => {
   const [notificationBanner, setNotificationBanner] = useState(null);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || import.meta.env.VITE_ENABLE_FCM !== 'true') return;
 
     let unsubscribe = () => {};
 
@@ -28,6 +26,8 @@ export const useFcmNotification = () => {
           return;
         }
 
+        const { initializeApp } = await import('firebase/app');
+        const { getMessaging, getToken, onMessage } = await import('firebase/messaging');
         const app = initializeApp(firebaseConfig);
         const messaging = getMessaging(app);
 

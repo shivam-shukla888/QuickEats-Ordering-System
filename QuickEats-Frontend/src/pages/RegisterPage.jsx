@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { registerUser } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
 import { Utensils, User as UserIcon, Mail, Lock, Shield, ArrowRight, AlertCircle, Eye, EyeOff, Sparkles, Coffee } from 'lucide-react';
@@ -8,7 +9,8 @@ const RegisterPage = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('CUSTOMER');
+  const { setIsCartOpen } = useCart();
+  const location = useLocation();
   const [submitting, setSubmitting] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [error, setError] = useState('');
@@ -59,10 +61,11 @@ const RegisterPage = () => {
     setError('');
 
     try {
-      const authData = await registerUser({ name, email, password, role });
+      const authData = await registerUser({ name, email, password, role: 'CUSTOMER' });
       // AuthController returns AuthResponseDTO with tokens, auto-login the user
       if (authData.accessToken || authData.token) {
         login(authData);
+        if (new URLSearchParams(location.search).get('redirect') === 'cart') setIsCartOpen(true);
         navigate('/', { replace: true });
       } else {
         navigate('/login', { state: { registered: true } });
@@ -349,52 +352,6 @@ const RegisterPage = () => {
                   <Eye style={{ width: '18px', height: '18px' }} />
                 )}
               </button>
-            </div>
-          </div>
-
-          {/* Role Selector */}
-          <div style={{ marginBottom: '24px' }}>
-            <label style={labelStyle}>Account Role</label>
-            <div style={{ position: 'relative' }}>
-              <Shield style={iconStyle} />
-              <select
-                id="register-role"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                style={{
-                  ...inputStyle,
-                  appearance: 'none',
-                  fontWeight: 500,
-                  paddingRight: '40px',
-                  cursor: 'pointer',
-                }}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-              >
-                <option value="CUSTOMER">Customer (Order Food)</option>
-                <option value="RESTAURANT_OWNER">Restaurant Owner (Manage Menu)</option>
-              </select>
-              {/* Dropdown arrow */}
-              <svg
-                style={{
-                  position: 'absolute',
-                  right: '14px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  width: '16px',
-                  height: '16px',
-                  color: '#94a3b8',
-                  pointerEvents: 'none',
-                }}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
             </div>
           </div>
 

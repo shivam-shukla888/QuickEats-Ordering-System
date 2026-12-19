@@ -120,7 +120,7 @@ const HomePage = () => {
           </h1>
 
           <p className="text-slate-300 text-xs sm:text-base font-medium">
-            Try searching naturally like <span className="text-emerald-300 font-semibold">"spicy chinese under 300"</span>, <span className="text-emerald-300 font-semibold">"pure veg paneer"</span>, or <span className="text-emerald-300 font-semibold">"light healthy salad"</span>!
+            Try searching naturally like <span className="text-emerald-300 font-semibold">"spicy biryani"</span>, <span className="text-emerald-300 font-semibold">"pure veg paneer"</span>, or <span className="text-emerald-300 font-semibold">"dal makhani"</span>!
           </p>
 
           {/* AI Search Form */}

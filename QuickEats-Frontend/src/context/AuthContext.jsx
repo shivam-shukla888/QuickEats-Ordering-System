@@ -20,11 +20,13 @@ export const AuthProvider = ({ children }) => {
 
   // Silent Re-Authentication on Page Reload / App Launch using Refresh Token
   useEffect(() => {
+    let active = true;
     const silentRefresh = async () => {
       const storedRefreshToken = localStorage.getItem('quickeats_refresh_token');
       if (storedRefreshToken) {
         try {
           const res = await axios.post(`${API_BASE_URL}/api/auth/refresh`, { refreshToken: storedRefreshToken }, { timeout: 90000 });
+          if (!active) return;
           const newAccessToken = res.data.accessToken || res.data.token;
           const newRefreshToken = res.data.refreshToken;
           const userData = res.data.user || user;
@@ -42,7 +44,7 @@ export const AuthProvider = ({ children }) => {
             }
           }
         } catch (e) {
-          console.warn('Silent re-authentication refresh failed:', e);
+          if (!active) return;
           // Clear invalid tokens
           setToken(null);
           setInMemoryToken(null);
@@ -60,7 +62,9 @@ export const AuthProvider = ({ children }) => {
       setInitializing(false);
     };
 
-    silentRefresh();
+    // StrictMode mounts effects twice in development. Rotate the token only once.
+    const start = setTimeout(silentRefresh, 0);
+    return () => { active = false; clearTimeout(start); };
   }, []);
 
   const login = (authData) => {
