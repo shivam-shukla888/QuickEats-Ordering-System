@@ -29,6 +29,13 @@ class CheckoutFlowTest {
     @Autowired RestaurantRepository restaurants;
     @Autowired MenuRepository menus;
 
+    @Test void catalogueIncludesNewDishesAndPrices() throws Exception {
+        mvc.perform(get("/api/restaurants/catalogue"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.menu[?(@.itemName == 'Butter Chicken')].price").value(org.hamcrest.Matchers.hasItem(329.0)))
+                .andExpect(jsonPath("$.menu[?(@.itemName == 'Masala Dosa')].price").value(org.hamcrest.Matchers.hasItem(139.0)));
+    }
+
     @Test void supportsOldAndNewSortFormats() throws Exception {
         for (String sort : List.of("id,asc", "id")) {
             mvc.perform(get("/api/restaurants").param("sort", sort).param("direction","asc"))
