@@ -5,6 +5,7 @@ import com.quickeats.dto.RestaurantResponseDTO;
 import com.quickeats.exception.ResourceNotFoundException;
 import com.quickeats.model.Restaurant;
 import com.quickeats.repository.MenuRepository;
+import com.quickeats.repository.ReviewRepository;
 import com.quickeats.repository.RestaurantRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,9 @@ class RestaurantServiceTest {
 
     @Mock
     private MenuRepository menuRepository;
+
+    @Mock
+    private ReviewRepository reviewRepository;
 
     @InjectMocks
     private RestaurantService restaurantService;
@@ -59,9 +63,13 @@ class RestaurantServiceTest {
 
     @Test
     void getRestaurantById_Success() {
+        when(reviewRepository.getAverageRatingForRestaurant(1L)).thenReturn(4.76);
+        when(reviewRepository.countReviewsForRestaurant(1L)).thenReturn(12L);
         when(restaurantRepository.findById(1L)).thenReturn(Optional.of(sampleRestaurant));
 
         RestaurantResponseDTO dto = restaurantService.getRestaurantById(1L);
+        assertEquals(4.8, dto.getAverageRating());
+        assertEquals(12L, dto.getTotalReviews());
 
         assertNotNull(dto);
         assertEquals("Pizza Palace", dto.getName());
