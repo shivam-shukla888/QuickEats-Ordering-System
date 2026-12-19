@@ -21,6 +21,7 @@ public class HealthController {
         return ResponseEntity.ok(Map.of(
                 "status", "UP",
                 "checkout", "paise-v1",
+                "delivery", "simulation",
                 "db", dbStatus
         ));
     }

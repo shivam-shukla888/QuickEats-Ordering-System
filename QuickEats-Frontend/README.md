@@ -1,16 +1,9 @@
-# React + Vite
+# QuickEats frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+[Live app](https://quickeats-sandy.vercel.app/) · [Full setup and API instructions](../README.md)
 
-Currently, two official plugins are available:
+Use Node.js 22.12+ or 24. Start the Spring server on port 8080 first, then run `npm ci` and `npm run dev`. Open [localhost:5173](http://localhost:5173/).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The app uses React Router, Tailwind CSS and Axios. Route components load on demand. The cart uses [integer-paise billing](src/utils/pricing.js) and the server validates the final quote. Order tracking falls back to polling when the WebSocket is unavailable.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Run `npm run lint`, `npm test` and `npm run build` before deploying. Set VITE_API_BASE_URL at build time if using a different API. Publish the generated dist directory and rewrite client routes to index.html.

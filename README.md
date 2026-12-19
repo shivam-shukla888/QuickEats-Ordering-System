@@ -1,88 +1,64 @@
-# 🥗 QuickEats — AI Food Delivery & Recommendation Platform
+# QuickEats
 
-[![QuickEats CI Pipeline](https://github.com/shivam-shukla888/QuickEats-Ordering-System/actions/workflows/ci.yml/badge.svg)](https://github.com/shivam-shukla888/QuickEats-Ordering-System/actions/workflows/ci.yml)
+[**Open QuickEats**](https://quickeats-sandy.vercel.app/) · [API health](https://quickeats-ordering-system.onrender.com/api/health) · [CI runs](https://github.com/shivam-shukla888/QuickEats-Ordering-System/actions)
 
-**QuickEats** is a full-stack, enterprise-grade food ordering and delivery platform built with **Spring Boot 3**, **React 18**, **PostgreSQL / MySQL / H2**, **Spring Security JWT**, and **Groq Llama 3 AI Integration**.
+A full-stack restaurant ordering demo built with React 19, Vite, Spring Boot 3 and Java 17. Browse restaurant menus, search for dishes, build a single-restaurant cart, place a demo order and follow its status.
 
----
+**Use fictional details only.** Payments and rider movement are simulated. The public demo uses an in-memory H2 database, so data can disappear on restart or redeployment. The first request after inactivity can take over a minute.
 
-## 🚀 Key Platform Features & Architecture
+## Try an order
 
-### 1. 🛡️ Enterprise Security & Governance
-- **Price Tampering Prevention**: `OrderService.placeOrder()` ignores client-side item prices, performing server-side database price lookup via `MenuRepository` and recalculating `totalAmount`.
-- **Privilege Escalation Defense**: `UserService.createUser()` forces `role="CUSTOMER"` on registration. Role updates are strictly isolated to admin-only endpoints protected by `@PreAuthorize("hasRole('ADMIN')")`.
-- **IDOR Protection**: Strict ownership checks in `OrderController` and `UserController` enforce that customers can only view, modify, or cancel their own resources.
-- **Fail-Fast Startup Security**: `JwtUtil` verifies 256-bit secret length in production profiles, logging clear diagnostic error messages before failing fast.
+1. Open Punjab Dhaba and add Butter Chicken (₹14.99).
+2. Apply WELCOME50. With ₹2.99 delivery, ₹0.99 packaging, ₹0.75 simulated tax and a ₹5 discount, the total is **₹14.72** before a tip.
+3. Register a customer account or log in. Return to the cart, choose cash on delivery or a simulated payment, then place the order.
+4. Check the ordered items and amount in Orders. Cancel before dispatch or follow the simulation on the tracking page.
 
-### 2. ⚡ Real-Time Tracking & Order Metadata
-- **End-to-End Order Metadata**: Fully persists and renders structured delivery addresses, landmark details, payment methods, delivery instructions, and rider tips.
-- **Live WebSockets & Location Simulation**: Real-time STOMP/SockJS topic broadcast for live rider tracking and status progression (`PENDING` ➔ `PREPARING` ➔ `OUT_FOR_DELIVERY` ➔ `DELIVERED`).
+The server recalculates prices from its own menu and rejects a changed quote. Both the browser and server calculate charges in paise. Delivery is free above ₹20. WELCOME50 saves 50% up to ₹5, QUICKEATS saves up to ₹3 and FREEDEL removes the delivery fee.
 
-### 3. 🤖 AI-Powered Features (Groq Llama 3 & RAG)
-- **AI Order Support Chatbot (`POST /api/chat/support`)**: Contextually grounded customer support bot using user history and live database state.
-- **AI Smart Upsells & Recommendations (`GET /api/recommendations/user/{userId}` & `GET /api/restaurants/{id}/menu`)**: Dynamic AI menu recommendation pipeline with fallbacks to popular menu items.
+## Local setup
 
-### 4. 🔑 Silent Re-Authentication & Refresh Token Rotation
-- **Token Rotation**: Short-lived in-memory JWT access tokens (15-30 mins) paired with long-lived database-backed refresh tokens (30 days).
-- **Session Continuity**: `AuthContext` and `ProtectedRoute` handle silent background token refreshes on page reloads without flashing login redirects or wiping cart state.
+Install JDK 17 or 21, Maven 3.9 and Node.js 22.12+ or 24. Run the following from two terminals.
 
----
+### Backend
 
-## 🛠️ Tech Stack
-
-| Layer | Technology | Usage / Purpose |
-|---|---|---|
-| **Backend Framework** | Java 17, Spring Boot 3.2.3 | Core REST APIs & business logic |
-| **Database** | PostgreSQL, MySQL 8, H2 | Relational database persistence |
-| **Security & Auth** | Spring Security 6, JJWT 0.12.5 | JWT stateless security & role checks |
-| **AI LLM Provider** | Groq API (`llama-3.3-70b-versatile`) | Fast LLM inference via `GroqClientService` |
-| **WebSockets** | Spring WebSocket, STOMP, SockJS | Real-time order status & rider tracking |
-| **Frontend** | React 18, Vite 8, Tailwind CSS, Axios | Responsive single-page web app |
-
----
-
-## 🧪 How to Run Automated Tests
-
-### Backend Unit & Integration Tests (71 Tests)
-```bash
-mvn clean test
+```sh
+git clone https://github.com/shivam-shukla888/QuickEats-Ordering-System.git
+cd QuickEats-Ordering-System
+mvn spring-boot:run
 ```
-Includes test suites for:
-- `OrderSecurityTest.java`: Ownership checks, 403 Forbidden enforcement, and order cancellation rules.
-- `UserSecurityTest.java`: Privilege escalation defenses and IDOR ownership checks.
-- `OrderServiceTest.java`: Price tampering prevention, DB price calculation, and order metadata persistence.
-- `HealthControllerTest.java` & `DatasourceHealthCheckTest.java`: Health probe and DB fallback checks.
 
-### Frontend Production Build
-```bash
+[Check the API](http://localhost:8080/api/health). An empty database is populated with four restaurants and sixteen dishes.
+
+### Frontend
+
+From the repository root in the second terminal, run
+
+```sh
 cd QuickEats-Frontend
-npm run build
-```
-
----
-
-## ⚙️ Local Development Setup
-
-### 1. Environment Configuration (`application.properties`)
-```properties
-spring.profiles.active=${SPRING_PROFILES_ACTIVE:prod}
-jwt.secret=${JWT_SECRET:your_256_bit_production_secret_here}
-groq.api.key=${GROQ_API_KEY:your_groq_api_key}
-```
-
-### 2. Launch Backend:
-```bash
-./run_app.bat
-```
-
-### 3. Launch Frontend:
-```bash
-cd QuickEats-Frontend
+npm ci
 npm run dev
 ```
 
----
+Open [localhost:5173](http://localhost:5173/). Vite uses the local backend in development. A production build defaults to the Render API. Set VITE_API_BASE_URL before building to point to another deployment.
 
-## 📜 License
+## Checks
 
-MIT License. Free to adapt and use.
+| Directory | Command | Coverage |
+| --- | --- | --- |
+| Repository root | `mvn clean package` | Backend tests, REST checkout flow and executable JAR |
+| QuickEats-Frontend | `npm run lint` | Undefined variables, hook usage and unreachable code |
+| QuickEats-Frontend | `npm test` | Delivery threshold, discount limits, rounding and invalid inputs |
+| QuickEats-Frontend | `npm run build` | Production assets in dist |
+
+## Deployment and configuration
+
+The [Spring Boot backend](src/main/java/com/quickeats) builds via the root [Dockerfile](Dockerfile). The [Vite frontend](QuickEats-Frontend) deploys separately from QuickEats-Frontend on Vercel. Configure environment variables through the host or process environment. See [.env.example](.env.example) for variable names.
+
+- Use a persistent PostgreSQL or MySQL datasource before relying on order history. Configure SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME and SPRING_DATASOURCE_PASSWORD.
+- Set a unique JWT_SECRET of at least 32 bytes for a stable deployment. The fallback is generated at startup. CORS_ALLOWED_ORIGINS accepts comma-separated frontend origins.
+- Groq features depend on GROQ_API_KEY. Push notifications are opt-in and require valid Firebase configuration on both sides plus VITE_ENABLE_FCM=true.
+- Real payment collection, dispatch and production operational monitoring are outside this demo.
+
+## License
+
+MIT License.
