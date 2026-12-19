@@ -1,132 +1,67 @@
 import axios from 'axios';
-import { API_BASE_URL } from '../config/apiConfig';
+import { API_BASE_URL, REST_URL } from '../config/apiConfig';
 
-let inMemoryToken = null;
+const api = axios.create({ baseURL: REST_URL, timeout: 90000 });
+const refreshKey = 'quickeats_refresh_token';
 
-export const setInMemoryToken = (token) => {
-  inMemoryToken = token;
-};
+export function saveSession(data) {
+  const token = data?.accessToken || data?.token;
+  if (data && (!token || !data.refreshToken || !data.user?.email)) {
+    throw new Error('Incomplete sign-in response');
+  }
+  if (data) {
+    localStorage.setItem('quickeats_token', token);
+    localStorage.setItem('quickeats_user', JSON.stringify(data.user));
+    localStorage.setItem(refreshKey, data.refreshToken);
+  } else {
+    for (const key of ['quickeats_token', 'quickeats_user', refreshKey]) localStorage.removeItem(key);
+  }
+  window.dispatchEvent(new Event('sessionchange'));
+}
 
-const axiosInstance = axios.create({
-  baseURL: API_BASE_URL,
-  timeout: 90000, // 90 seconds to allow Render free tier backend to spin up from cold start
-  headers: {
-    'Content-Type': 'application/json',
-  },
+let pending;
+export function refreshSession() {
+  const refreshToken = localStorage.getItem(refreshKey);
+  if (!refreshToken) return Promise.resolve();
+  if (pending?.key === refreshToken) return pending.promise;
+  const promise = api.post('/api/auth/refresh', { refreshToken }).then(({ data }) => {
+    // A slow response must never restore a logged-out account.
+    if (refreshToken === localStorage.getItem(refreshKey)) saveSession(data);
+  }).catch(error => {
+    if ([400,401,403].includes(error.response?.status) && refreshToken === localStorage.getItem(refreshKey)) {
+      saveSession(null);
+    }
+    throw error;
+  }).finally(() => {
+    if (pending?.key === refreshToken) pending = null;
+  });
+  pending = { key: refreshToken, promise };
+  return promise;
+}
+
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('quickeats_token');
+  if (token && !config.url.startsWith('/api/auth/')) config.headers.Authorization = 'Bearer ' + token;
+  else delete config.headers.Authorization;
+  return config;
 });
 
-axiosInstance.interceptors.request.use(
-  (config) => {
-    const token = inMemoryToken || localStorage.getItem('quickeats_token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-let isRefreshing = false;
-let failedQueue = [];
-
-const processQueue = (error, token = null) => {
-  failedQueue.forEach(prom => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-  failedQueue = [];
-};
-
-axiosInstance.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-
-    // Retry once on cold-start timeout or network connectivity glitch (e.g. Render free tier waking up)
-    if (
-      originalRequest?.method === 'get' &&
-      !originalRequest._retryColdStart &&
-      (error.code === 'ECONNABORTED' || error.message?.includes('timeout') || !error.response || error.response?.status === 503)
-    ) {
-      originalRequest._retryColdStart = true;
-      console.warn('[Axios Interceptor] Cold-start timeout or network glitch detected on Render free tier. Retrying request once after 2.5s delay...');
-      await new Promise((res) => setTimeout(res, 2500));
-      return axiosInstance(originalRequest);
-    }
-
-    // Normalize custom error message for UI consumption
-    if (error.code === 'ECONNABORTED' || error.message?.includes('timeout')) {
-      error.customMessage = 'Server taking longer than expected to respond. Render free-tier backend may still be waking up. Please retry in a moment.';
-    } else if (!error.response) {
-      error.customMessage = 'Network error or backend server unreachable. Please check your connection or try again.';
-    } else if (error.response?.data?.message) {
-      error.customMessage = error.response.data.message;
-    } else {
-      error.customMessage = error.message || 'An unexpected error occurred.';
-    }
-
-    if (error.response?.status === 401 && originalRequest && !originalRequest._retry &&
-        !originalRequest.url.startsWith('/api/auth/') && localStorage.getItem('quickeats_refresh_token')) {
-      if (isRefreshing) {
-        return new Promise((resolve, reject) => {
-          failedQueue.push({ resolve, reject });
-        })
-          .then(token => {
-            originalRequest.headers.Authorization = `Bearer ${token}`;
-            return axiosInstance(originalRequest);
-          })
-          .catch(err => Promise.reject(err));
-      }
-
-      originalRequest._retry = true;
-      isRefreshing = true;
-
-      const refreshToken = localStorage.getItem('quickeats_refresh_token');
-
-      if (refreshToken) {
-        try {
-          const res = await axios.post(`${API_BASE_URL}/api/auth/refresh`, { refreshToken }, { timeout: 90000 });
-          const newAccessToken = res.data.accessToken || res.data.token;
-          const newRefreshToken = res.data.refreshToken;
-
-          if (!newAccessToken) throw new Error('Session refresh returned no token');
-          if (newAccessToken) {
-            setInMemoryToken(newAccessToken);
-            localStorage.setItem('quickeats_token', newAccessToken);
-            if (newRefreshToken) {
-              localStorage.setItem('quickeats_refresh_token', newRefreshToken);
-            }
-
-            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
-            processQueue(null, newAccessToken);
-            return axiosInstance(originalRequest);
-          }
-        } catch (refreshErr) {
-          processQueue(refreshErr, null);
-          localStorage.removeItem('quickeats_token');
-          localStorage.removeItem('quickeats_refresh_token');
-          localStorage.removeItem('quickeats_user');
-          if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
-            window.location.href = '/login';
-          }
-          return Promise.reject(refreshErr);
-        } finally {
-          isRefreshing = false;
-        }
-      } else {
-        localStorage.removeItem('quickeats_token');
-        localStorage.removeItem('quickeats_user');
-        if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
-          window.location.href = '/login';
-        }
-      }
-    }
-    return Promise.reject(error);
+api.interceptors.response.use(response => response, async error => {
+  const request = error.config;
+  const status = error.response?.status;
+  if (!request || axios.isCancel(error)) throw error;
+  if (request.method === 'get' && !request.retried && (!status || status >= 500)) {
+    request.retried = true;
+    await new Promise(resolve => setTimeout(resolve, 1600));
+    return api({ ...request, baseURL: API_BASE_URL });
   }
-);
-
-export default axiosInstance;
+  if (status === 401 && !request.refreshed && request.headers.Authorization && localStorage.getItem(refreshKey)) {
+    request.refreshed = true;
+    const account = localStorage.getItem('quickeats_user');
+    if (request.headers.Authorization === 'Bearer ' + localStorage.getItem('quickeats_token')) await refreshSession();
+    if (account && account === localStorage.getItem('quickeats_user')) return api(request);
+  }
+  error.customMessage = error.response?.data?.message || 'Could not reach QuickEats. Please try again shortly.';
+  throw error;
+});
+export default api;

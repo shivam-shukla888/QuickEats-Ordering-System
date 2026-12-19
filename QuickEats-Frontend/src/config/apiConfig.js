@@ -5,3 +5,6 @@ const fallback = import.meta.env.DEV
 
 const configured = import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL;
 export const API_BASE_URL = (configured?.trim() || fallback).replace(/\/+$/, '');
+
+// Vercel forwards REST requests. SockJS still connects to the API directly.
+export const REST_URL = location.hostname === 'quickeats-sandy.vercel.app' ? location.origin : API_BASE_URL;
