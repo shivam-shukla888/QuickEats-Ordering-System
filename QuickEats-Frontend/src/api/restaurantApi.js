@@ -4,7 +4,11 @@ export const getRestaurants = async (page = null, size = null, sort = 'id,asc') 
   const params = {};
   if (page !== null && page !== undefined) params.page = page;
   if (size !== null && size !== undefined) params.size = size;
-  if (sort) params.sort = sort;
+  if (sort) {
+    const [field, direction = 'asc'] = sort.split(',');
+    params.sort = field;
+    params.direction = direction;
+  }
 
   const response = await axiosInstance.get('/api/restaurants', {
     params,
@@ -24,7 +28,7 @@ export const getCuisines = async () => {
 };
 
 export const getRestaurantsByCuisine = async (cuisineType, page = 0, size = 10) => {
-  const response = await axiosInstance.get(`/api/restaurants/cuisine/${cuisineType}`, {
+  const response = await axiosInstance.get(`/api/restaurants/cuisine/${encodeURIComponent(cuisineType)}`, {
     params: { page, size },
     timeout: 90000
   });

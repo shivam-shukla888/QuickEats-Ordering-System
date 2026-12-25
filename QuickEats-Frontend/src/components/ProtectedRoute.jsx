@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children, requiredRole }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (requiredRole && user?.role !== requiredRole && user?.role !== 'ADMIN' && user?.role !== 'RESTAURANT_OWNER') {
+  if (requiredRole && user?.role !== requiredRole && user?.role !== 'ADMIN') {
     return <Navigate to="/" replace />;
   }
 

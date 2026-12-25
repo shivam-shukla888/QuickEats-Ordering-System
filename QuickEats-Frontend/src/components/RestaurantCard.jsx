@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Utensils, Star, ArrowRight, Clock, ShieldCheck, Heart } from 'lucide-react';
-import { getRestaurantImage } from '../utils/foodImages';
+import FoodPhoto from '../components/FoodPhoto';
 
 const RestaurantCard = ({ restaurant }) => {
   const [isLiked, setIsLiked] = useState(false);
-  const [imageLoaded, setImageLoaded] = useState(false);
 
-  const imageUrl = getRestaurantImage(restaurant.cuisineType, restaurant.id);
   const rating = (4.5 + ((restaurant.id * 3) % 5) * 0.1).toFixed(1);
   const deliveryMinutes = 25 + ((restaurant.id * 7) % 20);
   const priceForTwo = 300 + ((restaurant.id * 50) % 250);
@@ -17,17 +15,7 @@ const RestaurantCard = ({ restaurant }) => {
       
       {/* Visual Image Header */}
       <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-        <img
-          src={imageUrl}
-          alt={restaurant.name}
-          onLoad={() => setImageLoaded(true)}
-          className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ${
-            imageLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-        {!imageLoaded && (
-          <div className="absolute inset-0 bg-slate-200 animate-pulse" />
-        )}
+        <FoodPhoto name={restaurant.name} className="w-full h-full group-hover:scale-105 transition-transform duration-500"/>
 
         {/* Gradient Overlay for Legibility */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
@@ -55,7 +43,7 @@ const RestaurantCard = ({ restaurant }) => {
         {/* Bottom Image Info: Name and Delivery Time */}
         <div className="absolute bottom-3 left-3 right-3 text-white z-10">
           <h3 className="text-lg font-black tracking-tight leading-tight drop-shadow-md group-hover:text-amber-300 transition-colors">
-            {restaurant.name}
+            <Link to={`/restaurant/${restaurant.id}`}>{restaurant.name}</Link>
           </h3>
           <div className="flex items-center gap-2 mt-1 text-xs text-slate-200 font-medium">
             <span className="flex items-center gap-1">

@@ -60,6 +60,9 @@ public class SecurityConfig {
         return new CorsFilter(corsConfigurationSource());
     }
 
+    @Autowired
+    private org.springframework.core.env.Environment environment;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
@@ -69,6 +72,10 @@ public class SecurityConfig {
                 "http://localhost:*",
                 "https://quickeats-sandy.vercel.app"
         ));
+
+        if (environment.matchesProfiles("dev")) {
+            configuration.addAllowedOriginPattern("http://127.0.0.1:[*]");
+        }
 
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
@@ -87,6 +94,8 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, cause) ->
+                response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED)))
             .authorizeHttpRequests(authz -> authz
                 // Allow ALL CORS preflight OPTIONS requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

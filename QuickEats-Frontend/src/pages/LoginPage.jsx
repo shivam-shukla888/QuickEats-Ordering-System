@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { loginUser, registerUser } from '../api/authApi';
+import { loginUser, warmAuthServer } from '../api/authApi';
 import { useAuth } from '../context/AuthContext';
-import { Utensils, Mail, Lock, ArrowRight, AlertCircle, Eye, EyeOff, Sparkles, Zap, Coffee } from 'lucide-react';
+import { Utensils, Mail, Lock, ArrowRight, AlertCircle, Eye, EyeOff, Sparkles, Coffee } from 'lucide-react';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -21,6 +21,7 @@ const LoginPage = () => {
   const from = location.state?.from?.pathname || '/';
 
   useEffect(() => {
+    warmAuthServer();
     setIsMounted(true);
     const handleResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener('resize', handleResize);
@@ -47,6 +48,7 @@ const LoginPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     if (!email || !password) {
       setError('Please enter both email and password.');
       return;
@@ -60,7 +62,7 @@ const LoginPage = () => {
     setError('');
 
     try {
-      const authData = await loginUser({ email, password });
+      const authData = await loginUser({ email: email.trim(), password });
       login(authData);
       navigate(from, { replace: true });
     } catch (err) {
@@ -78,42 +80,6 @@ const LoginPage = () => {
     }
   };
 
-  const handleDemoLogin = async (demoEmail, demoPassword, role = 'CUSTOMER', name = 'Demo User') => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setSubmitting(true);
-    setError('');
-
-    try {
-      let authData;
-      try {
-        authData = await loginUser({ email: demoEmail, password: demoPassword });
-      } catch (loginErr) {
-        authData = await registerUser({
-          name,
-          email: demoEmail,
-          password: demoPassword,
-          role,
-          address: '123 Main Street',
-          phone: '9876543210',
-        });
-      }
-      login(authData);
-      navigate(from, { replace: true });
-    } catch (err) {
-      if (err.customMessage) {
-        setError(err.customMessage);
-      } else if (err.response?.data?.message) {
-        setError(err.response.data.message);
-      } else if (err.response?.status) {
-        setError(`Authentication failed (status ${err.response.status}). Please try again.`);
-      } else {
-        setError('Direct authentication failed. Please check server connection.');
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <div
@@ -252,90 +218,10 @@ const LoginPage = () => {
           </div>
         )}
 
-        {/* Direct Authentication Quick Buttons */}
-        <div style={{ marginBottom: '20px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', textAlign: 'center' }}>
-            ⚡ Direct Quick Login
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('user@quickeats.com', 'password123', 'CUSTOMER', 'Demo Customer')}
-              disabled={submitting}
-              style={{
-                padding: '10px 14px',
-                background: '#f8fafc',
-                border: '1.5px solid #e2e8f0',
-                borderRadius: '12px',
-                fontSize: '13px',
-                fontWeight: 700,
-                color: '#334155',
-                cursor: submitting ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                if (!submitting) {
-                  e.target.style.borderColor = '#ea580c';
-                  e.target.style.color = '#ea580c';
-                  e.target.style.background = '#fff7ed';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!submitting) {
-                  e.target.style.borderColor = '#e2e8f0';
-                  e.target.style.color = '#334155';
-                  e.target.style.background = '#f8fafc';
-                }
-              }}
-            >
-              <Zap style={{ width: '14px', height: '14px', color: '#ea580c' }} />
-              Customer Access
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoLogin('admin@quickeats.com', 'admin123', 'ADMIN', 'Demo Admin')}
-              disabled={submitting}
-              style={{
-                padding: '10px 14px',
-                background: '#f8fafc',
-                border: '1.5px solid #e2e8f0',
-                borderRadius: '12px',
-                fontSize: '13px',
-                fontWeight: 700,
-                color: '#334155',
-                cursor: submitting ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                transition: 'all 0.2s',
-              }}
-              onMouseEnter={(e) => {
-                if (!submitting) {
-                  e.target.style.borderColor = '#ea580c';
-                  e.target.style.color = '#ea580c';
-                  e.target.style.background = '#fff7ed';
-                }
-              }}
-              onMouseLeave={(e) => {
-                if (!submitting) {
-                  e.target.style.borderColor = '#e2e8f0';
-                  e.target.style.color = '#334155';
-                  e.target.style.background = '#f8fafc';
-                }
-              }}
-            >
-              <Zap style={{ width: '14px', height: '14px', color: '#ea580c' }} />
-              Admin Access
-            </button>
-          </div>
-        </div>
+        <Link to="/" style={{display:'block', textAlign:'center', padding:'12px', marginBottom:18, border:'1px solid #e2e8f0', borderRadius:12, fontWeight:600}}>
+          Browse as guest
+        </Link>
 
-        {/* Form */}
         <form onSubmit={handleSubmit}>
           {/* Email Field */}
           <div style={{ marginBottom: '16px' }}>
@@ -491,7 +377,7 @@ const LoginPage = () => {
           </div>
 
           {/* Cold Start Warning Banner (shows after ~18s delay if Render backend is sleeping) */}
-          {submitting && elapsedSeconds >= 18 && (
+          {submitting && elapsedSeconds >= 5 && (
             <div
               style={{
                 padding: '12px 14px',
@@ -507,8 +393,8 @@ const LoginPage = () => {
             >
               <Coffee style={{ width: '18px', height: '18px', color: '#d97706', flexShrink: 0, marginTop: '2px' }} />
               <div style={{ fontSize: '12px', color: '#92400e', lineHeight: 1.45, fontWeight: 500 }}>
-                <strong style={{ display: 'block', marginBottom: '2px', color: '#78350f' }}>☕ Server is spinning up... ({elapsedSeconds}s)</strong>
-                Render's free tier backend sleeps after 15m of inactivity. Wake-up takes 30–90 seconds on first request. Thank you for your patience!
+                <strong style={{ display: 'block', marginBottom: '2px', color: '#78350f' }}>☕ Connecting to QuickEats… ({elapsedSeconds}s)</strong>
+                The first connection can take longer. Your sign-in is still in progress.
               </div>
             </div>
           )}
@@ -564,8 +450,8 @@ const LoginPage = () => {
                   <path d="M12 2a10 10 0 0 1 10 10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                 </svg>
                 <span style={{ textAlign: 'center' }}>
-                  {elapsedSeconds >= 18
-                    ? `Waking up free-tier server (${elapsedSeconds}s)...`
+                  {elapsedSeconds >= 5
+                    ? `Signing in (${elapsedSeconds}s)...`
                     : `Connecting to server, this may take up to a minute...`}
                 </span>
               </>

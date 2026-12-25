@@ -1,0 +1,1038 @@
+{
+  "restaurants": [
+    {
+      "id": 1,
+      "name": "Punjab Dhaba",
+      "address": "12 Lal Chowk, Delhi",
+      "cuisineType": "North Indian"
+    },
+    {
+      "id": 2,
+      "name": "Pind Balluchi",
+      "address": "45 Mall Road, Chandigarh",
+      "cuisineType": "North Indian"
+    },
+    {
+      "id": 3,
+      "name": "Haldiram's Express",
+      "address": "78 Connaught Place, New Delhi",
+      "cuisineType": "North Indian Street Food"
+    },
+    {
+      "id": 4,
+      "name": "Royal Mughlai Kitchen",
+      "address": "101 Aminabad, Lucknow",
+      "cuisineType": "Mughlai & Biryani"
+    },
+    {
+      "id": 5,
+      "name": "Dakshin Breakfast Club",
+      "address": "18 Udupi Lane, Delhi",
+      "cuisineType": "South Indian"
+    },
+    {
+      "id": 6,
+      "name": "Wok & Steam",
+      "address": "8 Satya Niketan, Delhi",
+      "cuisineType": "Indo-Chinese & Momos"
+    },
+    {
+      "id": 7,
+      "name": "Brick Oven Social",
+      "address": "54 Saket, Delhi",
+      "cuisineType": "Pizza & Pasta"
+    },
+    {
+      "id": 8,
+      "name": "Bun Street",
+      "address": "22 Hauz Khas, Delhi",
+      "cuisineType": "Burgers & Fries"
+    },
+    {
+      "id": 9,
+      "name": "Roll Junction",
+      "address": "7 Patel Nagar, Delhi",
+      "cuisineType": "Rolls & Sandwiches"
+    },
+    {
+      "id": 10,
+      "name": "Marwar Kitchen",
+      "address": "31 Karol Bagh, Delhi",
+      "cuisineType": "Rajasthani & Thalis"
+    },
+    {
+      "id": 11,
+      "name": "Cocoa Room",
+      "address": "60 Khan Market, Delhi",
+      "cuisineType": "Bakery & Desserts"
+    },
+    {
+      "id": 12,
+      "name": "Chai Stop",
+      "address": "14 Lajpat Nagar, Delhi",
+      "cuisineType": "Tea, Coffee & Juices"
+    }
+  ],
+  "dishes": [
+    {
+      "id": 1,
+      "restaurantId": 1,
+      "itemName": "Butter Chicken",
+      "price": 329,
+      "description": "Three chicken pieces in creamy tomato gravy · serves 1",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "curry,chicken,creamy,popular,punjabi,north indian"
+    },
+    {
+      "id": 2,
+      "restaurantId": 1,
+      "itemName": "Dal Makhani",
+      "price": 219,
+      "description": "Slow-cooked black lentils with butter and fresh cream",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,dal,creamy,popular,north indian"
+    },
+    {
+      "id": 3,
+      "restaurantId": 1,
+      "itemName": "Paneer Butter Masala",
+      "price": 259,
+      "description": "Cottage cheese cubes in rich tomato cashew gravy",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,paneer,curry,popular,north indian"
+    },
+    {
+      "id": 4,
+      "restaurantId": 1,
+      "itemName": "Amritsari Stuffed Kulcha",
+      "price": 119,
+      "description": "Crispy tandoori flatbread stuffed with spiced potato & chole",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,bread,snack,starter,punjabi"
+    },
+    {
+      "id": 5,
+      "restaurantId": 1,
+      "itemName": "Garlic Naan",
+      "price": 69,
+      "description": "Tandoori flatbread brushed with garlic butter",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,bread,tandoori"
+    },
+    {
+      "id": 6,
+      "restaurantId": 2,
+      "itemName": "Tandoori Chicken",
+      "price": 479,
+      "description": "Whole chicken marinated in yogurt & spices roasted in clay oven",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "chicken,tandoori,spicy,starter,popular,north indian"
+    },
+    {
+      "id": 7,
+      "restaurantId": 2,
+      "itemName": "Malai Kofta",
+      "price": 249,
+      "description": "Soft paneer & potato dumplings in rich white cashew cream",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,paneer,creamy,popular"
+    },
+    {
+      "id": 8,
+      "restaurantId": 2,
+      "itemName": "Chicken Tikka Masala",
+      "price": 319,
+      "description": "Char-grilled chicken tikka cooked in spicy onion gravy",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "chicken,spicy,curry,tandoori"
+    },
+    {
+      "id": 9,
+      "restaurantId": 2,
+      "itemName": "Sweet Punjabi Lassi",
+      "price": 99,
+      "description": "Chilled thick yogurt drink topped with malai",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "beverage,sweet,cold,punjabi"
+    },
+    {
+      "id": 10,
+      "restaurantId": 3,
+      "itemName": "Chole Bhature",
+      "price": 139,
+      "description": "Spicy Punjabi chickpea curry served with hot fluffy bhaturas",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,chole,popular,streetfood,breakfast,north indian"
+    },
+    {
+      "id": 11,
+      "restaurantId": 3,
+      "itemName": "Rajma Chawal",
+      "price": 159,
+      "description": "Classic North Indian red kidney bean curry with steamed basmati rice",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,rice,curry,homefood,popular"
+    },
+    {
+      "id": 12,
+      "restaurantId": 3,
+      "itemName": "Samosa Chaat",
+      "price": 99,
+      "description": "Crispy samosas crushed and topped with tangy chole & chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,snack,starter,chaat,streetfood"
+    },
+    {
+      "id": 13,
+      "restaurantId": 3,
+      "itemName": "Gulab Jamun",
+      "price": 69,
+      "description": "Two warm milk dumplings in rose and cardamom syrup",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "dessert,sweet,popular"
+    },
+    {
+      "id": 14,
+      "restaurantId": 4,
+      "itemName": "Lucknowi Chicken Dum Biryani",
+      "price": 299,
+      "description": "Aromatic basmati rice layered with marinated chicken & Mughlai spices",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "biryani,rice,spicy,chicken,popular,mughlai"
+    },
+    {
+      "id": 15,
+      "restaurantId": 4,
+      "itemName": "Mutton Rogan Josh",
+      "price": 399,
+      "description": "Authentic Kashmiri tender lamb curry infused with aromatic herbs",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "lamb,mutton,spicy,curry,mughlai"
+    },
+    {
+      "id": 16,
+      "restaurantId": 4,
+      "itemName": "Shahi Paneer",
+      "price": 269,
+      "description": "Cottage cheese cooked in royal Mughlai saffron and nut gravy",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,paneer,creamy,shahi,mughlai"
+    },
+    {
+      "id": 17,
+      "restaurantId": 1,
+      "itemName": "Jeera Rice",
+      "price": 129,
+      "description": "Basmati tossed with cumin and ghee",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "jeera,rice,veg"
+    },
+    {
+      "id": 18,
+      "restaurantId": 1,
+      "itemName": "Dal Tadka",
+      "price": 179,
+      "description": "Yellow lentils finished with garlic and chilli",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "dal,tadka,veg"
+    },
+    {
+      "id": 19,
+      "restaurantId": 1,
+      "itemName": "Butter Roti",
+      "price": 29,
+      "description": "One whole wheat tandoori roti",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "butter,roti,veg"
+    },
+    {
+      "id": 20,
+      "restaurantId": 2,
+      "itemName": "Paneer Tikka",
+      "price": 239,
+      "description": "Six smoky paneer cubes with mint chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "paneer,tikka,veg"
+    },
+    {
+      "id": 21,
+      "restaurantId": 2,
+      "itemName": "Chicken Seekh Kebab",
+      "price": 259,
+      "description": "Two skewers with pickled onions",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "chicken,seekh,kebab,nonveg"
+    },
+    {
+      "id": 22,
+      "restaurantId": 2,
+      "itemName": "Plain Naan",
+      "price": 49,
+      "description": "One soft tandoor-baked naan",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "plain,naan,veg"
+    },
+    {
+      "id": 23,
+      "restaurantId": 2,
+      "itemName": "Laccha Paratha",
+      "price": 59,
+      "description": "Layered whole wheat bread with ghee",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "laccha,paratha,veg"
+    },
+    {
+      "id": 24,
+      "restaurantId": 3,
+      "itemName": "Aloo Tikki",
+      "price": 79,
+      "description": "Two crisp potato patties with chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "aloo,tikki,veg"
+    },
+    {
+      "id": 25,
+      "restaurantId": 3,
+      "itemName": "Dahi Puri",
+      "price": 109,
+      "description": "Six puris filled with yoghurt, sev and chutneys",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "dahi,puri,veg"
+    },
+    {
+      "id": 26,
+      "restaurantId": 3,
+      "itemName": "Pav Bhaji",
+      "price": 149,
+      "description": "Butter-toasted pav with spiced vegetable mash",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "pav,bhaji,veg"
+    },
+    {
+      "id": 27,
+      "restaurantId": 3,
+      "itemName": "Badam Milk",
+      "price": 89,
+      "description": "Chilled almond and saffron milk · 250 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "badam,milk,veg,dessert,sweet,beverage"
+    },
+    {
+      "id": 28,
+      "restaurantId": 4,
+      "itemName": "Veg Dum Biryani",
+      "price": 219,
+      "description": "Garden vegetables layered with saffron rice",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,dum,biryani,veg"
+    },
+    {
+      "id": 29,
+      "restaurantId": 4,
+      "itemName": "Mutton Biryani",
+      "price": 379,
+      "description": "Slow-cooked goat and fragrant basmati · serves 1",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "mutton,biryani,nonveg"
+    },
+    {
+      "id": 30,
+      "restaurantId": 4,
+      "itemName": "Chicken Korma",
+      "price": 319,
+      "description": "Braised chicken in a rich cashew gravy",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "chicken,korma,nonveg"
+    },
+    {
+      "id": 31,
+      "restaurantId": 4,
+      "itemName": "Boondi Raita",
+      "price": 69,
+      "description": "Cumin yoghurt with gram flour pearls",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "boondi,raita,veg"
+    },
+    {
+      "id": 32,
+      "restaurantId": 4,
+      "itemName": "Kesar Phirni",
+      "price": 89,
+      "description": "Chilled rice pudding with pistachio",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "kesar,phirni,veg,dessert,sweet"
+    },
+    {
+      "id": 33,
+      "restaurantId": 5,
+      "itemName": "Masala Dosa",
+      "price": 139,
+      "description": "Crisp rice crêpe with potato masala, sambar and chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "masala,dosa,veg"
+    },
+    {
+      "id": 34,
+      "restaurantId": 5,
+      "itemName": "Idli Sambar",
+      "price": 89,
+      "description": "Three steamed rice cakes with sambar",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "idli,sambar,veg"
+    },
+    {
+      "id": 35,
+      "restaurantId": 5,
+      "itemName": "Medu Vada",
+      "price": 99,
+      "description": "Two crisp lentil fritters with coconut chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "medu,vada,veg"
+    },
+    {
+      "id": 36,
+      "restaurantId": 5,
+      "itemName": "Onion Uttapam",
+      "price": 149,
+      "description": "Thick rice pancake with onion and green chilli",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "onion,uttapam,veg"
+    },
+    {
+      "id": 37,
+      "restaurantId": 5,
+      "itemName": "Plain Dosa",
+      "price": 109,
+      "description": "Golden rice crêpe with sambar and chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "plain,dosa,veg"
+    },
+    {
+      "id": 38,
+      "restaurantId": 5,
+      "itemName": "Lemon Rice",
+      "price": 129,
+      "description": "Turmeric rice with lemon, curry leaves and peanuts",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "lemon,rice,veg"
+    },
+    {
+      "id": 39,
+      "restaurantId": 5,
+      "itemName": "Curd Rice",
+      "price": 119,
+      "description": "Yoghurt rice with a mustard seed tempering",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "curd,rice,veg"
+    },
+    {
+      "id": 40,
+      "restaurantId": 5,
+      "itemName": "Filter Coffee",
+      "price": 69,
+      "description": "South Indian coffee with hot milk · 150 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "filter,coffee,veg,beverage"
+    },
+    {
+      "id": 41,
+      "restaurantId": 6,
+      "itemName": "Steamed Veg Momos",
+      "price": 119,
+      "description": "Six vegetable dumplings with red chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "steamed,veg,momos,veg"
+    },
+    {
+      "id": 42,
+      "restaurantId": 6,
+      "itemName": "Fried Chicken Momos",
+      "price": 169,
+      "description": "Six fried dumplings with spicy dip",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "fried,chicken,momos,nonveg"
+    },
+    {
+      "id": 43,
+      "restaurantId": 6,
+      "itemName": "Chilli Paneer",
+      "price": 219,
+      "description": "Wok-tossed paneer with peppers and chilli",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "chilli,paneer,veg"
+    },
+    {
+      "id": 44,
+      "restaurantId": 6,
+      "itemName": "Veg Hakka Noodles",
+      "price": 169,
+      "description": "Stir-fried noodles with crunchy vegetables",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,hakka,noodles,veg"
+    },
+    {
+      "id": 45,
+      "restaurantId": 6,
+      "itemName": "Chicken Fried Rice",
+      "price": 199,
+      "description": "Garlic rice with chicken, egg and spring onions",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "chicken,fried,rice,nonveg"
+    },
+    {
+      "id": 46,
+      "restaurantId": 6,
+      "itemName": "Veg Manchurian",
+      "price": 189,
+      "description": "Vegetable dumplings in soy garlic gravy",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,manchurian,veg"
+    },
+    {
+      "id": 47,
+      "restaurantId": 6,
+      "itemName": "Veg Spring Rolls",
+      "price": 139,
+      "description": "Four crisp rolls with sweet chilli sauce",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "veg,spring,rolls,veg"
+    },
+    {
+      "id": 48,
+      "restaurantId": 6,
+      "itemName": "Hot and Sour Soup",
+      "price": 119,
+      "description": "Peppery vegetable broth with vinegar",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "hot,and,sour,soup,veg"
+    },
+    {
+      "id": 49,
+      "restaurantId": 7,
+      "itemName": "Margherita Pizza",
+      "price": 199,
+      "description": "Tomato, mozzarella and basil · 7 inch",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "margherita,pizza,veg"
+    },
+    {
+      "id": 50,
+      "restaurantId": 7,
+      "itemName": "Tandoori Paneer Pizza",
+      "price": 279,
+      "description": "Spiced paneer with onion and capsicum · 7 inch",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "tandoori,paneer,pizza,veg"
+    },
+    {
+      "id": 51,
+      "restaurantId": 7,
+      "itemName": "Garden Veg Pizza",
+      "price": 249,
+      "description": "Sweet corn, olives and peppers · 7 inch",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "garden,veg,pizza,veg"
+    },
+    {
+      "id": 52,
+      "restaurantId": 7,
+      "itemName": "Chicken Tikka Pizza",
+      "price": 319,
+      "description": "Smoked chicken tikka and mozzarella · 7 inch",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "chicken,tikka,pizza,nonveg"
+    },
+    {
+      "id": 53,
+      "restaurantId": 7,
+      "itemName": "Cheese Garlic Bread",
+      "price": 129,
+      "description": "Four slices with garlic butter and cheese",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "cheese,garlic,bread,veg"
+    },
+    {
+      "id": 54,
+      "restaurantId": 7,
+      "itemName": "Alfredo Pasta",
+      "price": 229,
+      "description": "Penne in creamy mushroom sauce",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "alfredo,pasta,veg"
+    },
+    {
+      "id": 55,
+      "restaurantId": 7,
+      "itemName": "Arrabbiata Pasta",
+      "price": 209,
+      "description": "Penne with tomato, garlic and chilli flakes",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "arrabbiata,pasta,veg"
+    },
+    {
+      "id": 56,
+      "restaurantId": 7,
+      "itemName": "Potato Wedges",
+      "price": 109,
+      "description": "Herb-roasted potatoes with garlic dip",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "potato,wedges,veg,dessert,sweet,beverage"
+    },
+    {
+      "id": 57,
+      "restaurantId": 8,
+      "itemName": "Aloo Tikki Burger",
+      "price": 89,
+      "description": "Potato patty, onion and tomato relish",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "aloo,tikki,burger,veg"
+    },
+    {
+      "id": 58,
+      "restaurantId": 8,
+      "itemName": "Double Cheese Burger",
+      "price": 169,
+      "description": "Two vegetable patties and two cheese slices",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "double,cheese,burger,veg"
+    },
+    {
+      "id": 59,
+      "restaurantId": 8,
+      "itemName": "Crispy Chicken Burger",
+      "price": 189,
+      "description": "Fried chicken fillet with slaw and mayo",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "crispy,chicken,burger,nonveg"
+    },
+    {
+      "id": 60,
+      "restaurantId": 8,
+      "itemName": "Paneer Burger",
+      "price": 159,
+      "description": "Crumbed paneer and mint mayo",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "paneer,burger,veg"
+    },
+    {
+      "id": 61,
+      "restaurantId": 8,
+      "itemName": "Classic Fries",
+      "price": 89,
+      "description": "Sea salt fries · regular",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "classic,fries,veg"
+    },
+    {
+      "id": 62,
+      "restaurantId": 8,
+      "itemName": "Cheesy Fries",
+      "price": 139,
+      "description": "Fries with warm cheddar sauce",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "cheesy,fries,veg"
+    },
+    {
+      "id": 63,
+      "restaurantId": 8,
+      "itemName": "Chicken Nuggets",
+      "price": 159,
+      "description": "Six nuggets with smoky barbecue dip",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "chicken,nuggets,nonveg"
+    },
+    {
+      "id": 64,
+      "restaurantId": 8,
+      "itemName": "Chocolate Shake",
+      "price": 139,
+      "description": "Cocoa and vanilla ice cream · 300 ml",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "chocolate,shake,veg"
+    },
+    {
+      "id": 65,
+      "restaurantId": 9,
+      "itemName": "Paneer Kathi Roll",
+      "price": 149,
+      "description": "Tandoori paneer, onions and mint chutney",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "paneer,kathi,roll,veg"
+    },
+    {
+      "id": 66,
+      "restaurantId": 9,
+      "itemName": "Egg Roll",
+      "price": 99,
+      "description": "Egg-lined paratha with onion and lime",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "egg,roll,nonveg"
+    },
+    {
+      "id": 67,
+      "restaurantId": 9,
+      "itemName": "Chicken Kathi Roll",
+      "price": 169,
+      "description": "Chicken tikka and crunchy peppers",
+      "isVeg": false,
+      "spiceLevel": "MEDIUM",
+      "tags": "chicken,kathi,roll,nonveg"
+    },
+    {
+      "id": 68,
+      "restaurantId": 9,
+      "itemName": "Double Egg Chicken Roll",
+      "price": 199,
+      "description": "Two eggs, chicken and chilli chutney",
+      "isVeg": false,
+      "spiceLevel": "HOT",
+      "tags": "double,egg,chicken,roll,nonveg"
+    },
+    {
+      "id": 69,
+      "restaurantId": 9,
+      "itemName": "Aloo Masala Roll",
+      "price": 89,
+      "description": "Spiced potatoes with tangy chutney",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "aloo,masala,roll,veg"
+    },
+    {
+      "id": 70,
+      "restaurantId": 9,
+      "itemName": "Veg Club Sandwich",
+      "price": 129,
+      "description": "Cucumber, tomato, cheese and green chutney",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "veg,club,sandwich,veg"
+    },
+    {
+      "id": 71,
+      "restaurantId": 9,
+      "itemName": "Grilled Cheese Sandwich",
+      "price": 149,
+      "description": "Toasted sourdough with melting cheddar",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "grilled,cheese,sandwich,veg"
+    },
+    {
+      "id": 72,
+      "restaurantId": 9,
+      "itemName": "Mint Lemonade",
+      "price": 79,
+      "description": "Lemon, crushed mint and ice · 250 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "mint,lemonade,veg,beverage"
+    },
+    {
+      "id": 73,
+      "restaurantId": 10,
+      "itemName": "Rajasthani Thali",
+      "price": 299,
+      "description": "Dal, gatte, two rotis, rice, pickle and sweet",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "rajasthani,thali,veg"
+    },
+    {
+      "id": 74,
+      "restaurantId": 10,
+      "itemName": "Dal Baati Churma",
+      "price": 229,
+      "description": "Three baked wheat balls, dal and sweet crumble",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "dal,baati,churma,veg"
+    },
+    {
+      "id": 75,
+      "restaurantId": 10,
+      "itemName": "Kadhi Chawal",
+      "price": 149,
+      "description": "Tangy yoghurt curry served with rice",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "kadhi,chawal,veg"
+    },
+    {
+      "id": 76,
+      "restaurantId": 10,
+      "itemName": "Gatte Ki Sabzi",
+      "price": 189,
+      "description": "Gram flour dumplings in spiced yoghurt gravy",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "gatte,ki,sabzi,veg"
+    },
+    {
+      "id": 77,
+      "restaurantId": 10,
+      "itemName": "Bajra Roti",
+      "price": 39,
+      "description": "One pearl millet roti brushed with ghee",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "bajra,roti,veg"
+    },
+    {
+      "id": 78,
+      "restaurantId": 10,
+      "itemName": "Moong Dal Khichdi",
+      "price": 149,
+      "description": "Soft rice and lentils with ghee and pickle",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "moong,dal,khichdi,veg"
+    },
+    {
+      "id": 79,
+      "restaurantId": 10,
+      "itemName": "Pyaaz Kachori",
+      "price": 59,
+      "description": "One flaky pastry with spiced onion filling",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "pyaaz,kachori,veg"
+    },
+    {
+      "id": 80,
+      "restaurantId": 10,
+      "itemName": "Jalebi",
+      "price": 79,
+      "description": "Crispy syrup spirals · 100 g",
+      "isVeg": true,
+      "spiceLevel": "MEDIUM",
+      "tags": "jalebi,veg"
+    },
+    {
+      "id": 81,
+      "restaurantId": 11,
+      "itemName": "Chocolate Brownie",
+      "price": 109,
+      "description": "Fudgy dark chocolate square",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "chocolate,brownie,veg"
+    },
+    {
+      "id": 82,
+      "restaurantId": 11,
+      "itemName": "Blueberry Cheesecake",
+      "price": 199,
+      "description": "One slice with berry compote",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "blueberry,cheesecake,veg"
+    },
+    {
+      "id": 83,
+      "restaurantId": 11,
+      "itemName": "Chocolate Truffle Cake",
+      "price": 149,
+      "description": "One slice with dark ganache",
+      "isVeg": true,
+      "spiceLevel": "HOT",
+      "tags": "chocolate,truffle,cake,veg"
+    },
+    {
+      "id": 84,
+      "restaurantId": 11,
+      "itemName": "Red Velvet Pastry",
+      "price": 139,
+      "description": "Cream cheese frosting on cocoa sponge",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "red,velvet,pastry,veg,dessert,sweet"
+    },
+    {
+      "id": 85,
+      "restaurantId": 11,
+      "itemName": "Vanilla Ice Cream",
+      "price": 89,
+      "description": "Two scoops of classic vanilla",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "vanilla,ice,cream,veg,dessert,sweet"
+    },
+    {
+      "id": 86,
+      "restaurantId": 11,
+      "itemName": "Mango Kulfi",
+      "price": 79,
+      "description": "One mango and milk kulfi stick",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "mango,kulfi,veg,dessert,sweet"
+    },
+    {
+      "id": 87,
+      "restaurantId": 11,
+      "itemName": "Rasmalai",
+      "price": 99,
+      "description": "Two soft chenna discs in saffron milk",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "rasmalai,veg,dessert,sweet"
+    },
+    {
+      "id": 88,
+      "restaurantId": 11,
+      "itemName": "Chocolate Waffle",
+      "price": 179,
+      "description": "Fresh waffle with chocolate drizzle",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "chocolate,waffle,veg,dessert,sweet"
+    },
+    {
+      "id": 89,
+      "restaurantId": 12,
+      "itemName": "Cold Coffee",
+      "price": 129,
+      "description": "Blended espresso with chilled milk · 300 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "cold,coffee,veg,dessert,sweet,beverage"
+    },
+    {
+      "id": 90,
+      "restaurantId": 12,
+      "itemName": "Masala Chai",
+      "price": 39,
+      "description": "Ginger and cardamom milk tea · 150 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "masala,chai,veg,dessert,sweet,beverage"
+    },
+    {
+      "id": 91,
+      "restaurantId": 12,
+      "itemName": "Cappuccino",
+      "price": 119,
+      "description": "Espresso with steamed milk · 200 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "cappuccino,veg,dessert,sweet,beverage"
+    },
+    {
+      "id": 92,
+      "restaurantId": 12,
+      "itemName": "Mango Shake",
+      "price": 139,
+      "description": "Alphonso mango and milk · 300 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "mango,shake,veg,dessert,sweet,beverage"
+    },
+    {
+      "id": 93,
+      "restaurantId": 12,
+      "itemName": "Strawberry Smoothie",
+      "price": 159,
+      "description": "Strawberries and yoghurt · 300 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "strawberry,smoothie,veg,beverage"
+    },
+    {
+      "id": 94,
+      "restaurantId": 12,
+      "itemName": "Watermelon Juice",
+      "price": 99,
+      "description": "Fresh watermelon with mint · 250 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "watermelon,juice,veg,beverage"
+    },
+    {
+      "id": 95,
+      "restaurantId": 12,
+      "itemName": "Fresh Lime Soda",
+      "price": 69,
+      "description": "Sweet and salty lemon fizz · 250 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "fresh,lime,soda,veg,beverage"
+    },
+    {
+      "id": 96,
+      "restaurantId": 12,
+      "itemName": "Masala Chaas",
+      "price": 59,
+      "description": "Chilled buttermilk with roasted cumin · 250 ml",
+      "isVeg": true,
+      "spiceLevel": "MILD",
+      "tags": "masala,chaas,veg,beverage"
+    }
+  ]
+}

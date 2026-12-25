@@ -4,7 +4,7 @@ import { getRestaurantById } from '../api/restaurantApi';
 import { getMenuByRestaurant } from '../api/menuApi';
 import { useCart } from '../context/CartContext';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { getRestaurantImage, getDishImage } from '../utils/foodImages';
+import FoodPhoto from '../components/FoodPhoto';
 import { MapPin, Utensils, Star, Plus, Minus, ArrowLeft, Search, Clock, ShieldCheck, Flame, Leaf, X } from 'lucide-react';
 
 const RestaurantDetailPage = () => {
@@ -71,7 +71,6 @@ const RestaurantDetailPage = () => {
     return matchesSearch && matchesDiet;
   });
 
-  const bannerImg = getRestaurantImage(restaurant?.cuisineType, restaurant?.id || 1);
 
   return (
     <div className="space-y-8 pb-16">
@@ -89,9 +88,7 @@ const RestaurantDetailPage = () => {
       {restaurant && (
         <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-900 text-white border border-slate-800">
           <div className="absolute inset-0">
-            <img
-              src={bannerImg}
-              alt={restaurant.name}
+            <FoodPhoto name={restaurant.name}
               className="w-full h-full object-cover opacity-25 filter blur-xs"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/80 to-slate-900/40" />
@@ -219,7 +216,6 @@ const RestaurantDetailPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {filteredMenu.map((menu) => {
               const qty = getItemCartQuantity(menu.id);
-              const dishImg = getDishImage(menu.itemName, menu.isVeg);
 
               return (
                 <div
@@ -263,9 +259,7 @@ const RestaurantDetailPage = () => {
                   {/* Right Image & Add-to-Cart Button */}
                   <div className="relative shrink-0 flex flex-col items-center">
                     <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl overflow-hidden bg-slate-100 shadow-sm">
-                      <img
-                        src={dishImg}
-                        alt={menu.itemName}
+                      <FoodPhoto name={menu.itemName}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                     </div>

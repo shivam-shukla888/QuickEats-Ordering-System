@@ -38,7 +38,7 @@ public class AuthController {
     public ResponseEntity<AuthResponseDTO> register(@Valid @RequestBody User user) {
         User createdUser = userService.createUser(user);
         String accessToken = jwtUtil.generateToken(createdUser.getEmail(), createdUser.getRole());
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(createdUser.getId());
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(createdUser);
 
         AuthResponseDTO response = new AuthResponseDTO(accessToken, refreshToken.getToken(), UserResponseDTO.fromEntity(createdUser));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -54,7 +54,7 @@ public class AuthController {
         }
 
         String accessToken = jwtUtil.generateToken(user.getEmail(), user.getRole());
-        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user.getId());
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
 
         AuthResponseDTO response = new AuthResponseDTO(accessToken, refreshToken.getToken(), UserResponseDTO.fromEntity(user));
         return ResponseEntity.ok(response);
@@ -68,12 +68,10 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "Refresh Token is required!"));
         }
 
-        return refreshTokenService.findByToken(requestRefreshToken)
-                .map(refreshTokenService::verifyExpiration)
-                .map(RefreshToken::getUser)
-                .map(user -> {
+        return refreshTokenService.consumeAndRotate(requestRefreshToken)
+                .map(rotatedRefreshToken -> {
+                    User user = rotatedRefreshToken.getUser();
                     String newAccessToken = jwtUtil.generateToken(user.getEmail(), user.getRole());
-                    RefreshToken rotatedRefreshToken = refreshTokenService.createRefreshToken(user.getId());
                     return ResponseEntity.ok(Map.of(
                             "token", newAccessToken,
                             "accessToken", newAccessToken,
@@ -81,7 +79,7 @@ public class AuthController {
                             "user", UserResponseDTO.fromEntity(user)
                     ));
                 })
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(Map.of("error", "Refresh token is not in database or has been invalidated!")));
     }
 

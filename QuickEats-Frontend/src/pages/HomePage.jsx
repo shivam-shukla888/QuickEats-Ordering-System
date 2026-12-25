@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { getRestaurants, getCuisines, getRestaurantsByCuisine } from '../api/restaurantApi';
 import { searchMenuItemsAi } from '../api/searchApi';
 import { useCart } from '../context/CartContext';
 import RestaurantCard from '../components/RestaurantCard';
-import { getDishImage } from '../utils/foodImages';
+import FoodPhoto from '../components/FoodPhoto';
 import {
   Search,
   Utensils,
@@ -53,14 +53,13 @@ const HomePage = () => {
   const [page, setPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [totalElements, setTotalElements] = useState(0);
-  const pageSize = 8;
+  const pageSize = 12;
 
   const { addToCart, deliveryLocation } = useCart();
 
-  // Re-fetch restaurants when delivery location changes
+  const latest = useRef(0);
   useEffect(() => {
     setPage(0);
-    fetchRestaurantsList();
   }, [deliveryLocation]);
 
   // Debounce search query input by 400ms
@@ -86,6 +85,7 @@ const HomePage = () => {
       setIsAiSearch(false);
       fetchRestaurantsList();
     }
+    return () => { latest.current++; };
   }, [page, selectedCuisine, debouncedQuery]);
 
   const fetchCuisinesList = async () => {
@@ -99,6 +99,7 @@ const HomePage = () => {
   };
 
   const fetchRestaurantsList = async () => {
+    const request = ++latest.current;
     setLoading(true);
     setError('');
     try {
@@ -108,32 +109,41 @@ const HomePage = () => {
       } else {
         pageData = await getRestaurants(page, pageSize);
       }
+      if (request !== latest.current) return;
       const list = Array.isArray(pageData) ? pageData : (pageData?.content || []);
       setRestaurants(list);
       setTotalPages(pageData?.totalPages || 0);
       setTotalElements(pageData?.totalElements || list.length);
     } catch (err) {
-      setError('Unable to load restaurants from the server right now. If the backend is waking up from inactivity, please click Retry below.');
+      if (request !== latest.current) return;
+      setTotalPages(0);
+      setError(err.response?.status === 403
+        ? 'Restaurant access was denied. Check the API connection for this site.'
+        : 'Could not load restaurants. Check your connection and retry.');
       setRestaurants([]);
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   };
 
   const fetchAiSearchResults = async () => {
+    const request = ++latest.current;
     setLoading(true);
     setError('');
     try {
       const pageData = await searchMenuItemsAi(debouncedQuery.trim(), page, pageSize);
+      if (request !== latest.current) return;
       const list = Array.isArray(pageData) ? pageData : (pageData?.content || []);
       setDishResults(list);
       setTotalPages(pageData?.totalPages || 0);
       setTotalElements(pageData?.totalElements || list.length);
     } catch (err) {
-      setError('QuickEats AI assistant is currently unavailable. Showing closest keyword matches.');
+      if (request !== latest.current) return;
+      setTotalPages(0);
+      setError('QuickEats AI assistant is currently unavailable. Please retry.');
       setDishResults([]);
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   };
 
@@ -235,8 +245,8 @@ const HomePage = () => {
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-center gap-3 text-amber-900 text-xs font-semibold animate-in fade-in">
           <Clock className="w-5 h-5 text-amber-600 shrink-0 animate-spin" />
           <div>
-            <p className="font-bold">Backend service is warming up ({loadingSeconds}s)...</p>
-            <p className="text-amber-700">Cloud servers spin down during inactivity and take 20–60s on the first request.</p>
+            <p className="font-bold">Still waiting for results ({loadingSeconds}s)...</p>
+            <p className="text-amber-700">The first request can take a little longer.</p>
           </div>
         </div>
       )}
@@ -314,7 +324,9 @@ const HomePage = () => {
               : 'Popular Restaurants Near You'}
           </h2>
           <span className="text-xs font-semibold text-slate-500">
-            Showing {isAiSearch ? dishResults.length : restaurants.length} of {totalElements} spots
+            {loading ? 'Loading…' : error ? null : (
+              <>Showing {isAiSearch ? dishResults.length : restaurants.length} of {totalElements} {isAiSearch ? 'dishes' : 'spots'}</>
+            )}
           </span>
         </div>
 
@@ -337,7 +349,7 @@ const HomePage = () => {
             <AlertTriangle className="w-8 h-8 mx-auto text-red-500" />
             <p className="font-bold text-sm">{error}</p>
             <button
-              onClick={isAiSearch ? fetchAiSearchResults : fetchRestaurantsList}
+              onClick={() => { fetchCuisinesList(); if (isAiSearch) fetchAiSearchResults(); else fetchRestaurantsList(); }}
               className="px-5 py-2.5 bg-red-600 text-white text-xs font-bold rounded-2xl hover:bg-red-700 transition-all flex items-center gap-2 mx-auto"
             >
               <RefreshCw className="w-3.5 h-3.5" />
@@ -355,7 +367,6 @@ const HomePage = () => {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {dishResults.map((dish) => {
-                const dishImg = getDishImage(dish.itemName, dish.isVeg);
 
                 return (
                   <div
@@ -363,9 +374,7 @@ const HomePage = () => {
                     className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group"
                   >
                     <div className="relative h-40 w-full overflow-hidden bg-slate-100">
-                      <img
-                        src={dishImg}
-                        alt={dish.itemName}
+                      <FoodPhoto name={dish.itemName}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="absolute top-3 left-3 flex gap-1.5">

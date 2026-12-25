@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { placeOrder } from '../api/orderApi';
 import PaymentModal from './PaymentModal';
-import { getDishImage } from '../utils/foodImages';
+import FoodPhoto from '../components/FoodPhoto';
 import {
   X,
   ShoppingBag,
@@ -302,15 +302,12 @@ const CartDrawer = () => {
                     <div className="divide-y divide-slate-100 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-2xs">
                       {cartItems.map((item) => {
                         const targetId = item.menuId || item.id;
-                        const dishImg = getDishImage(item.itemName || item.name, item.isVeg);
                         const itemSubtotal = (Number(item.price) || 0) * (Number(item.quantity) || 1);
 
                         return (
                           <div key={targetId} className="p-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/50 transition-colors">
                             <div className="flex items-center gap-3 min-w-0">
-                              <img
-                                src={dishImg}
-                                alt={item.itemName || item.name}
+                              <FoodPhoto name={item.itemName || item.name}
                                 className="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-100"
                               />
                               <div className="min-w-0">
