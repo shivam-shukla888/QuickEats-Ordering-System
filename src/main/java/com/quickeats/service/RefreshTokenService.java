@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.authentication.BadCredentialsException;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,14 +28,15 @@ public class RefreshTokenService {
     @Autowired
     private UserRepository userRepository;
 
-    public Optional<RefreshToken> findByToken(String token) {
-        return refreshTokenRepository.findByToken(token);
+    @Transactional(noRollbackFor = BadCredentialsException.class)
+    public Optional<RefreshToken> consumeAndRotate(String token) {
+        return refreshTokenRepository.findByToken(token)
+                .map(this::verifyExpiration)
+                .map(this::rotateRefreshToken);
     }
 
-    public RefreshToken createRefreshToken(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-
+    @Transactional
+    public RefreshToken createRefreshToken(User user) {
         // Delete existing refresh token for user if present
         refreshTokenRepository.deleteByUser(user);
 
@@ -48,12 +51,12 @@ public class RefreshTokenService {
     public RefreshToken verifyExpiration(RefreshToken token) {
         if (token.getExpiryDate().compareTo(Instant.now()) < 0) {
             refreshTokenRepository.delete(token);
-            throw new org.springframework.security.authentication.BadCredentialsException("Session expired. Please sign in again.");
+            throw new BadCredentialsException("Refresh token was expired. Please make a new login request.");
         }
         return token;
     }
 
-    public RefreshToken rotateRefreshToken(RefreshToken token) {
+    private RefreshToken rotateRefreshToken(RefreshToken token) {
         token.setToken(UUID.randomUUID().toString());
         token.setExpiryDate(Instant.now().plusMillis(refreshTokenDurationMs));
         return refreshTokenRepository.save(token);

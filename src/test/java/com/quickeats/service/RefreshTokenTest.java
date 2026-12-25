@@ -13,7 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Instant;
-import java.util.Optional;
+
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -42,10 +42,10 @@ class RefreshTokenTest {
 
     @Test
     void testCreateRefreshToken_IssuesValidToken() {
-        when(userRepository.findById(10L)).thenReturn(Optional.of(sampleUser));
+
         when(refreshTokenRepository.save(any(RefreshToken.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        RefreshToken token = refreshTokenService.createRefreshToken(10L);
+        RefreshToken token = refreshTokenService.createRefreshToken(sampleUser);
 
         assertNotNull(token);
         assertNotNull(token.getToken());

@@ -25,10 +25,17 @@ export function refreshSession() {
   const refreshToken = localStorage.getItem(refreshKey);
   if (!refreshToken) return Promise.resolve();
   if (pending?.key === refreshToken) return pending.promise;
-  const promise = ensureReady().then(() => api.post('/api/auth/refresh', { refreshToken })).then(({ data }) => {
+  const rotate = async () => {
+    if (refreshToken !== localStorage.getItem(refreshKey)) return;
+    await ensureReady();
+    if (refreshToken !== localStorage.getItem(refreshKey)) return;
+    const { data } = await api.post('/api/auth/refresh', { refreshToken });
     // A slow response must never restore a logged-out account.
     if (refreshToken === localStorage.getItem(refreshKey)) saveSession(data);
-  }).catch(error => {
+    else if (data.refreshToken) api.post('/api/auth/logout', { refreshToken: data.refreshToken }).catch(() => {});
+  };
+  const task = navigator.locks ? navigator.locks.request('quickeats-refresh', rotate) : rotate();
+  const promise = task.catch(error => {
     if ([400,401,403].includes(error.response?.status) && refreshToken === localStorage.getItem(refreshKey)) {
       saveSession(null);
     }
@@ -42,6 +49,9 @@ export function refreshSession() {
 
 api.interceptors.request.use(config => {
   const token = localStorage.getItem('quickeats_token');
+  const account = localStorage.getItem('quickeats_user');
+  if (config._account && config._account !== account) throw new axios.CanceledError('Session changed');
+  if (token && !config.url.startsWith('/api/auth/')) config._account = account;
   if (token && !config.url.startsWith('/api/auth/')) config.headers.Authorization = 'Bearer ' + token;
   else delete config.headers.Authorization;
   return config;

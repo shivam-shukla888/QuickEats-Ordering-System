@@ -26,6 +26,7 @@ public class UserController {
     // to avoid duplicate handler mappings and ensure consistent token response format.
 
     @GetMapping
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Page<UserResponseDTO>> getAllUsers(
             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
         Page<UserResponseDTO> users = userService.getAllUsers(pageable)
